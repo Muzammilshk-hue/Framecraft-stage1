@@ -519,7 +519,7 @@ function HomeScreen({
             Stage 1 Founding Offer
           </span>
           <span className="text-xs font-semibold text-[#047857]">
-            ₹25 forever
+            ₹30 forever
           </span>
         </div>
         <div className="mt-5 flex items-end justify-between gap-3">
@@ -556,7 +556,7 @@ function HomeScreen({
             onClick={onClaim}
             className="order-1 w-full rounded-2xl bg-[#047857] py-3.5 text-sm font-bold uppercase tracking-wide text-white shadow-md hover:bg-[#2d5a43]"
           >
-            Claim my spot →
+            CLAIM MY SPOT — JUST ₹30 →
           </button>
           <button
             type="button"
