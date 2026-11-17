@@ -149,7 +149,7 @@ function ActionButton({ icon: Icon, label, onClick }) {
     </button>
   );
 }
-function Modal({ onClose, onClaim, claimedSlots, totalSlots }) {
+function Modal({ onClose, onClaim, onStartTrial, claimedSlots, totalSlots, trial = false }) {
   return (
     <div
       className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 backdrop-blur-sm sm:items-center sm:p-6"
@@ -223,10 +223,10 @@ function Modal({ onClose, onClaim, claimedSlots, totalSlots }) {
         </div>
         <button
           type="button"
-          onClick={onClaim}
+          onClick={trial ? onStartTrial : onClaim}
           className="mt-6 flex w-full items-center justify-center rounded-2xl bg-[#047857] py-3.5 text-sm font-bold text-white shadow-lg hover:bg-[#2d5a43]"
         >
-          CLAIM MY SPOT — JUST ₹30 →
+          {trial ? "START FREE TRIAL" : "CLAIM MY SPOT — JUST ₹30 →"}
         </button>
       </div>
     </div>
@@ -1117,15 +1117,12 @@ export default function App() {
         />
       )}
       {isTrialConfirmationOpen && (
-        <ClaimConfirmation
-          spotNumber={Math.min(claimedSlots + 1, totalSlots)}
+        <Modal
           trial
           onClose={() => setIsTrialConfirmationOpen(false)}
-          onKnowMore={() => {
-            setIsTrialConfirmationOpen(false);
-            setIsKnowMoreOpen(true);
-          }}
-          onConfirm={confirmTrial}
+          onStartTrial={confirmTrial}
+          claimedSlots={claimedSlots}
+          totalSlots={totalSlots}
         />
       )}
       {isKnowMoreOpen && (
