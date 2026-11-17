@@ -45,7 +45,7 @@ const COMPARISON_ROWS = [
     "0 Slots",
     "10 Lifetime Active Slots · 0 recurring fees",
   ],
-  ["Price Guarantee", "Standard Future Pricing", "₹25 Rate Locked Forever"],
+  ["Price Guarantee", "Standard Future Pricing", "₹30 Rate Locked Forever"],
   ["Profile Recognition", "Standard Avatar", "Unique Circular Founder Badge"],
   [
     "Stage 2 FrameStore",
@@ -72,7 +72,13 @@ function FounderAvatar({ isFounder, assignedSpot }) {
   );
 }
 
-function ClaimConfirmation({ assignedSpot, onClose, onKnowMore }) {
+function ClaimConfirmation({
+  spotNumber,
+  trial = false,
+  onClose,
+  onKnowMore,
+  onConfirm,
+}) {
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-5 backdrop-blur-sm"
@@ -90,20 +96,42 @@ function ClaimConfirmation({ assignedSpot, onClose, onKnowMore }) {
           <X size={17} strokeWidth={1.5} />
         </button>
         <p className="text-xs font-bold uppercase tracking-[.18em] text-[#047857]">
-          Spot reserved
+          You&apos;re one step away!
         </p>
-        <div className="mx-auto mt-4 flex size-20 items-center justify-center rounded-full border-2 border-[#D4AF37] bg-[#D4AF37]/10 text-2xl font-black text-[#8a6d0b]">
-          #{assignedSpot}
-        </div>
-        <h2 id="claim-confirmation-title" className="mt-5 text-lg font-black text-gray-900">
-          It&apos;s a small investment to upgrade to next phase
+        <h2
+          id="claim-confirmation-title"
+          className="mt-3 text-lg font-black text-gray-900"
+        >
+          Your next phase starts here.
         </h2>
+        <p className="mt-3 text-sm leading-6 text-gray-600">
+          Join the first generation of FrameCraft creators and be part of what
+          we&apos;re building.
+        </p>
+        <p className="mt-3 text-sm leading-6 text-gray-600">
+          Early founders keep their ₹30 price forever. Even as FrameCraft
+          introduces better features and higher-priced future plans, your founder
+          price will never increase.
+        </p>
+        <p className="mt-4 text-[10px] font-bold uppercase tracking-wider text-gray-400">
+          Next available spot — not reserved
+        </p>
+        <div className="mx-auto mt-2 flex size-20 items-center justify-center rounded-full border-2 border-[#D4AF37] bg-[#D4AF37]/10 text-2xl font-black text-[#8a6d0b]">
+          #{spotNumber}
+        </div>
         <button
           type="button"
           onClick={onKnowMore}
-          className="mt-5 rounded-2xl border border-[#047857] px-5 py-3 text-sm font-bold text-[#047857] hover:bg-emerald-50"
+          className="mt-4 rounded-2xl border border-[#047857] px-5 py-3 text-sm font-bold text-[#047857] hover:bg-emerald-50"
         >
           Know More
+        </button>
+        <button
+          type="button"
+          onClick={onConfirm}
+          className="mt-4 flex w-full items-center justify-center rounded-2xl bg-[#047857] py-3.5 text-sm font-bold text-white shadow-lg hover:bg-[#2d5a43]"
+        >
+          {trial ? "START FREE TRIAL" : "Secure My Spot — ₹30"}
         </button>
       </div>
     </div>
@@ -160,8 +188,8 @@ function Modal({ onClose, onClaim, claimedSlots, totalSlots }) {
         <div className="mt-5 rounded-2xl border border-[#D4AF37]/40 bg-[#D4AF37]/10 p-4">
           <h3 className="font-bold text-gray-900">Early Founder Advantage</h3>
           <p className="mt-1 text-sm leading-6 text-gray-700">
-            Joining right now gives you a massive advantage. If you buy the ₹25
-            Introductory Subscription, your price is locked at ₹25 forever.
+            Joining right now gives you a massive advantage. If you buy the ₹30
+            Introductory Subscription, your price is locked at ₹30 forever.
             Later developed stages will be significantly more expensive for new
             users (e.g., ₹169), but early founders will never pay more.
           </p>
@@ -180,7 +208,7 @@ function Modal({ onClose, onClaim, claimedSlots, totalSlots }) {
           <div className="grid grid-cols-[1.15fr_1fr_1fr] bg-gray-50 px-3 py-3 text-[10px] font-bold uppercase tracking-wider text-gray-500">
             <span>Feature</span>
             <span>Freemium</span>
-            <span className="text-[#047857]">₹25 subscription</span>
+            <span className="text-[#047857]">₹30 subscription</span>
           </div>
           {COMPARISON_ROWS.map(([feature, free, paid]) => (
             <div
@@ -198,7 +226,7 @@ function Modal({ onClose, onClaim, claimedSlots, totalSlots }) {
           onClick={onClaim}
           className="mt-6 flex w-full items-center justify-center rounded-2xl bg-[#047857] py-3.5 text-sm font-bold text-white shadow-lg hover:bg-[#2d5a43]"
         >
-          Claim my spot → ₹25
+          CLAIM MY SPOT — JUST ₹30 →
         </button>
       </div>
     </div>
@@ -500,7 +528,8 @@ function SavedFamily({ projects, onOpen, onRemove, onBack }) {
 function HomeScreen({
   onCreate,
   onSaved,
-  onKnowMore,
+  onStartTrial,
+  trialCountdown,
   mediaType,
   setMediaType,
   pollVote,
@@ -558,13 +587,23 @@ function HomeScreen({
           >
             CLAIM MY SPOT — JUST ₹30 →
           </button>
-          <button
-            type="button"
-            onClick={onKnowMore}
-            className="order-2 rounded-2xl border border-[#047857] py-3 text-sm font-bold text-[#047857] hover:bg-emerald-50"
-          >
-            Know More
-          </button>
+          {trialCountdown ? (
+            <div
+              role="timer"
+              aria-label={`Free trial time remaining ${trialCountdown}`}
+              className="order-2 rounded-2xl border border-gray-200 bg-gray-50 py-3 text-center text-sm font-bold tabular-nums text-gray-700"
+            >
+              {trialCountdown}
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={onStartTrial}
+              className="order-2 rounded-2xl border border-[#047857] py-3 text-sm font-bold text-[#047857] hover:bg-emerald-50"
+            >
+              Start Free Trial — 4 Days
+            </button>
+          )}
         </div>
       </section>
       <section className="mt-6">
@@ -779,10 +818,12 @@ function ProfessionalAnalytics({ records, onBack }) {
 
 export default function App() {
   const isFounder = true;
-  const [claimedSlots, setClaimedSlots] = useState(0);
-  const [assignedSpot, setAssignedSpot] = useState(null);
+  const [claimedSlots] = useState(0);
+  const [assignedSpot] = useState(null);
   const [isClaimConfirmationOpen, setIsClaimConfirmationOpen] = useState(false);
-  const claimInProgressRef = useRef(false);
+  const [isTrialConfirmationOpen, setIsTrialConfirmationOpen] = useState(false);
+  const [trialEndsAt, setTrialEndsAt] = useState(null);
+  const [currentTime, setCurrentTime] = useState(Date.now());
   const [totalSlots] = useState(4500);
   const [mediaType, setMediaType] = useState("video");
   const [pollVote, setPollVote] = useState(null);
@@ -873,13 +914,35 @@ export default function App() {
   const removeProfessionalProject = (id) => {
     if (window.confirm("Remove this Professional project? This only removes it from this session.")) setProfessionalProjects((projects) => projects.filter((project) => project.id !== id));
   };
-  const claim = () => {
-    if (claimInProgressRef.current || assignedSpot !== null) return;
-    claimInProgressRef.current = true;
-    const spotNumber = Math.min(claimedSlots + 1, totalSlots);
-    setAssignedSpot(spotNumber);
-    setClaimedSlots(spotNumber);
-    setIsClaimConfirmationOpen(true);
+  useEffect(() => {
+    if (trialEndsAt === null) return undefined;
+    const intervalId = window.setInterval(() => setCurrentTime(Date.now()), 1000);
+    return () => window.clearInterval(intervalId);
+  }, [trialEndsAt]);
+
+  const trialSecondsRemaining = trialEndsAt
+    ? Math.max(0, Math.floor((trialEndsAt - currentTime) / 1000))
+    : null;
+  const trialCountdown =
+    trialSecondsRemaining === null
+      ? null
+      : [
+          Math.floor(trialSecondsRemaining / 86400),
+          Math.floor((trialSecondsRemaining % 86400) / 3600),
+          Math.floor((trialSecondsRemaining % 3600) / 60),
+          trialSecondsRemaining % 60,
+        ]
+          .map((part) => String(part).padStart(2, "0"))
+          .join(":");
+
+  const claim = () => setIsClaimConfirmationOpen(true);
+  const confirmClaim = () =>
+    notify("Payment verification is unavailable in this preview. No spot has been reserved.");
+  const confirmTrial = () => {
+    const startedAt = Date.now();
+    setTrialEndsAt(startedAt + 4 * 24 * 60 * 60 * 1000);
+    setCurrentTime(startedAt);
+    setIsTrialConfirmationOpen(false);
   };
   return (
     <div className="min-h-screen bg-[#FDFBF7] pb-24 font-sans text-gray-900">
@@ -911,7 +974,8 @@ export default function App() {
             {...{
               onCreate: startFamilyCreate,
               onSaved: () => setScreen("family-saved"),
-              onKnowMore: () => setIsKnowMoreOpen(true),
+              onStartTrial: () => setIsTrialConfirmationOpen(true),
+              trialCountdown,
               mediaType,
               setMediaType,
               pollVote,
@@ -1041,14 +1105,27 @@ export default function App() {
           </button>
         </div>
       </nav>
-      {isClaimConfirmationOpen && assignedSpot !== null && (
+      {isClaimConfirmationOpen && (
         <ClaimConfirmation
-          assignedSpot={assignedSpot}
+          spotNumber={Math.min(claimedSlots + 1, totalSlots)}
           onClose={() => setIsClaimConfirmationOpen(false)}
           onKnowMore={() => {
             setIsClaimConfirmationOpen(false);
             setIsKnowMoreOpen(true);
           }}
+          onConfirm={confirmClaim}
+        />
+      )}
+      {isTrialConfirmationOpen && (
+        <ClaimConfirmation
+          spotNumber={Math.min(claimedSlots + 1, totalSlots)}
+          trial
+          onClose={() => setIsTrialConfirmationOpen(false)}
+          onKnowMore={() => {
+            setIsTrialConfirmationOpen(false);
+            setIsKnowMoreOpen(true);
+          }}
+          onConfirm={confirmTrial}
         />
       )}
       {isKnowMoreOpen && (
