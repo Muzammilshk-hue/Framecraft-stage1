@@ -896,7 +896,6 @@ export default function App() {
   const [pollVote, setPollVote] = useState(null);
   const [screen, setScreen] = useState("home");
   const [activeTab, setActiveTab] = useState("Home");
-  const [isQuickMenuOpen, setIsQuickMenuOpen] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
   const [currentProject, setCurrentProject] = useState(null);
   const [familyProjects, setFamilyProjects] = useState([]);
@@ -1043,55 +1042,6 @@ export default function App() {
             </div>
           </div>
           <div className="flex items-center gap-1">
-            <div className="relative">
-              <button
-                type="button"
-                aria-label="Open workspace actions"
-                aria-expanded={isQuickMenuOpen}
-                aria-controls="workspace-actions"
-                onClick={() => setIsQuickMenuOpen((open) => !open)}
-                className="flex size-10 items-center justify-center rounded-full text-gray-500 transition hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#047857]"
-              >
-                <MoreHorizontal size={20} aria-hidden="true" />
-              </button>
-              {isQuickMenuOpen && (
-                <div
-                  id="workspace-actions"
-                  className="absolute right-0 top-full z-40 mt-2 flex w-48 flex-col rounded-2xl border border-gray-100 bg-white p-1.5 shadow-xl"
-                >
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsQuickMenuOpen(false);
-                      setIsKnowMoreOpen(true);
-                    }}
-                    className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-gray-700 hover:bg-emerald-50 hover:text-[#047857]"
-                  >
-                    <Info size={17} aria-hidden="true" /> Resources
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsQuickMenuOpen(false);
-                      notify("AI workspace is ready for the next phase");
-                    }}
-                    className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-gray-700 hover:bg-emerald-50 hover:text-[#047857]"
-                  >
-                    <Sparkles size={17} aria-hidden="true" /> AI workspace
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsQuickMenuOpen(false);
-                      notify("Settings area is ready for the next phase");
-                    }}
-                    className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-gray-700 hover:bg-emerald-50 hover:text-[#047857]"
-                  >
-                    <Settings size={17} aria-hidden="true" /> Settings
-                  </button>
-                </div>
-              )}
-            </div>
             <button
               type="button"
               aria-label="Open profile"
