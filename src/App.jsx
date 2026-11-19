@@ -14,6 +14,7 @@ import {
   Download,
   FileVideo,
   Grid2X2,
+  Heart,
   Home,
   Image,
   Info,
@@ -23,10 +24,13 @@ import {
   Plus,
   Save,
   Settings,
+  ShoppingBag,
   Sparkles,
   Star,
   Trash2,
   Upload,
+  User,
+  Wand2,
   X,
 } from "lucide-react";
 
@@ -36,6 +40,13 @@ const POLL_OPTIONS = [
   "Improved Family Mode with Creator Ecosystem",
   "Custom LUT Color Grading & Multi-Track Audio",
   "Advanced AI Script & Voiceover Generator",
+];
+const navigationItems = [
+  { label: "Home", icon: Home },
+  { label: "Family", icon: Heart, target: "family-mode" },
+  { label: "Pro", icon: Wand2, target: "professional-mode" },
+  { label: "Shop", icon: ShoppingBag, target: "shop" },
+  { label: "Profile", icon: User },
 ];
 const COMPARISON_ROWS = [
   ["Workspace Editors", "Full Access", "Full Access"],
@@ -684,7 +695,7 @@ function HomeScreen({
       <section className="mt-6 flex flex-col gap-4">
         {mediaType === "video" ? (
           <>
-            <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
+            <div id="family-mode" className="scroll-mt-4 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
               <h2 className="font-black">Family Mode</h2>
               <p className="mt-1 text-xs text-gray-500">
                 Simple and fast. Make a video in a few taps.
@@ -694,7 +705,7 @@ function HomeScreen({
                 <ActionButton icon={Bookmark} label="Saved" onClick={onSaved} />
               </div>
             </div>
-            <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
+            <div id="professional-mode" className="scroll-mt-4 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
               <h2 className="font-black">Professional Mode</h2>
               <p className="mt-1 text-xs text-gray-500">
                 Advanced tools for serious editing.
@@ -767,7 +778,7 @@ function HomeScreen({
           ))}
         </div>
       </section>
-      <section className="relative mt-6 overflow-hidden rounded-2xl border border-gray-100 bg-gray-900 p-6 text-white shadow-sm">
+      <section id="shop" className="scroll-mt-4 relative mt-6 overflow-hidden rounded-2xl border border-gray-100 bg-gray-900 p-6 text-white shadow-sm">
         <div className="pointer-events-none select-none blur-[2px] opacity-50">
           <div className="flex gap-3">
             <div className="h-20 flex-1 rounded-2xl bg-[#047857]/60" />
@@ -884,6 +895,8 @@ export default function App() {
   const [mediaType, setMediaType] = useState("video");
   const [pollVote, setPollVote] = useState(null);
   const [screen, setScreen] = useState("home");
+  const [activeTab, setActiveTab] = useState("Home");
+  const [isQuickMenuOpen, setIsQuickMenuOpen] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
   const [currentProject, setCurrentProject] = useState(null);
   const [familyProjects, setFamilyProjects] = useState([]);
@@ -977,6 +990,16 @@ export default function App() {
     return () => window.clearInterval(intervalId);
   }, [trialEndsAt]);
 
+  useEffect(() => {
+    if (screen !== "home") return;
+    const targetId = navigationItems.find((item) => item.label === activeTab)?.target;
+    if (targetId) {
+      document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else if (activeTab === "Home") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [activeTab, screen, mediaType]);
+
   const trialSecondsRemaining = trialEndsAt
     ? Math.max(0, Math.floor((trialEndsAt - currentTime) / 1000))
     : null;
@@ -1019,13 +1042,64 @@ export default function App() {
               </h1>
             </div>
           </div>
-          <button
-            type="button"
-            aria-label="Open profile"
-            onClick={() => notify("Profile area is ready for the next phase")}
-          >
-            <FounderAvatar isFounder={isFounder} assignedSpot={assignedSpot} />
-          </button>
+          <div className="flex items-center gap-1">
+            <div className="relative">
+              <button
+                type="button"
+                aria-label="Open workspace actions"
+                aria-expanded={isQuickMenuOpen}
+                aria-controls="workspace-actions"
+                onClick={() => setIsQuickMenuOpen((open) => !open)}
+                className="flex size-10 items-center justify-center rounded-full text-gray-500 transition hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#047857]"
+              >
+                <MoreHorizontal size={20} aria-hidden="true" />
+              </button>
+              {isQuickMenuOpen && (
+                <div
+                  id="workspace-actions"
+                  className="absolute right-0 top-full z-40 mt-2 flex w-48 flex-col rounded-2xl border border-gray-100 bg-white p-1.5 shadow-xl"
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsQuickMenuOpen(false);
+                      setIsKnowMoreOpen(true);
+                    }}
+                    className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-gray-700 hover:bg-emerald-50 hover:text-[#047857]"
+                  >
+                    <Info size={17} aria-hidden="true" /> Resources
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsQuickMenuOpen(false);
+                      notify("AI workspace is ready for the next phase");
+                    }}
+                    className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-gray-700 hover:bg-emerald-50 hover:text-[#047857]"
+                  >
+                    <Sparkles size={17} aria-hidden="true" /> AI workspace
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsQuickMenuOpen(false);
+                      notify("Settings area is ready for the next phase");
+                    }}
+                    className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-gray-700 hover:bg-emerald-50 hover:text-[#047857]"
+                  >
+                    <Settings size={17} aria-hidden="true" /> Settings
+                  </button>
+                </div>
+              )}
+            </div>
+            <button
+              type="button"
+              aria-label="Open profile"
+              onClick={() => notify("Profile area is ready for the next phase")}
+            >
+              <FounderAvatar isFounder={isFounder} assignedSpot={assignedSpot} />
+            </button>
+          </div>
         </header>
         {screen === "home" && (
           <HomeScreen
