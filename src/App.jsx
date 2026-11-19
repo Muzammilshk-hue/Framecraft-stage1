@@ -528,6 +528,7 @@ function SavedFamily({ projects, onOpen, onRemove, onBack }) {
 function HomeScreen({
   onCreate,
   onSaved,
+  onKnowMore,
   onStartTrial,
   trialCountdown,
   mediaType,
@@ -974,6 +975,7 @@ export default function App() {
             {...{
               onCreate: startFamilyCreate,
               onSaved: () => setScreen("family-saved"),
+              onKnowMore: () => setIsKnowMoreOpen(true),
               onStartTrial: () => setIsTrialConfirmationOpen(true),
               trialCountdown,
               mediaType,
