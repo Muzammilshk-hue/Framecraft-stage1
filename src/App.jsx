@@ -137,6 +137,50 @@ function ClaimConfirmation({
     </div>
   );
 }
+function SeatLimitInfoModal({ onClose }) {
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="seat-limit-info-title"
+    >
+      <div className="max-h-[85vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl sm:p-6">
+        <div className="flex items-start justify-between gap-4">
+          <h2 id="seat-limit-info-title" className="text-lg font-black text-gray-900">
+            How the 5,000 Seat Limit Works:
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close seat limit information"
+            className="shrink-0 rounded-full p-2 text-gray-500 hover:bg-gray-100"
+          >
+            <X size={18} />
+          </button>
+        </div>
+        <ul className="mt-4 list-disc space-y-3 pl-5 text-sm leading-6 text-gray-700">
+          <li>
+            <strong>Substituted Status:</strong> Once all 5,000 seats are filled,
+            new subscribers will be classified as &apos;Substituted&apos; and will
+            receive an outline around their profile photo.
+          </li>
+          <li>
+            <strong>Seat Replacement:</strong> If an existing seat-holder does not
+            pay within 40 days, a substituted user will take their permanent
+            spot.
+          </li>
+          <li>
+            <strong>Regular Billing:</strong> While waiting on the substituted
+            list, you will continue to pay the regular subscription bill like
+            other subscribers.
+          </li>
+        </ul>
+      </div>
+    </div>
+  );
+}
+
 function ActionButton({ icon: Icon, label, onClick }) {
   return (
     <button
@@ -183,7 +227,7 @@ function Modal({ onClose, onClaim, onStartTrial, claimedSlots, totalSlots, trial
           Welcome to FrameCraft—a video editor built with powerful creator
           features. We are currently in Stage 1, and full ecosystem features are
           actively being developed. Further advanced features will unlock after
-          reaching 4,500 subscribers.
+          reaching 5,000 subscribers.
         </p>
         <div className="mt-5 rounded-2xl border border-[#D4AF37]/40 bg-[#D4AF37]/10 p-4">
           <h3 className="font-bold text-gray-900">Early Founder Advantage</h3>
@@ -529,6 +573,7 @@ function HomeScreen({
   onCreate,
   onSaved,
   onKnowMore,
+  onSeatLimitInfo,
   onStartTrial,
   trialCountdown,
   mediaType,
@@ -548,9 +593,19 @@ function HomeScreen({
           <span className="rounded-full bg-[#D4AF37]/15 px-3 py-1 text-[10px] font-extrabold uppercase tracking-widest text-[#8a6d0b]">
             Stage 1 Founding Offer
           </span>
-          <span className="text-xs font-semibold text-[#047857]">
-            ₹30 forever
-          </span>
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-semibold text-[#047857]">
+              ₹30 forever
+            </span>
+            <button
+              type="button"
+              onClick={onSeatLimitInfo}
+              aria-label="Learn about the 5,000 seat limit"
+              className="flex size-6 items-center justify-center rounded-full text-gray-500 transition hover:bg-emerald-50 hover:text-[#047857] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#047857]"
+            >
+              <Info size={15} aria-hidden="true" />
+            </button>
+          </div>
         </div>
         <div className="mt-5 flex items-end justify-between gap-3">
           <div>
@@ -818,14 +873,14 @@ function ProfessionalAnalytics({ records, onBack }) {
 }
 
 export default function App() {
-  const isFounder = true;
+  const hasPaidSubscription = false;
   const [claimedSlots] = useState(0);
   const [assignedSpot] = useState(null);
   const [isClaimConfirmationOpen, setIsClaimConfirmationOpen] = useState(false);
   const [isTrialConfirmationOpen, setIsTrialConfirmationOpen] = useState(false);
   const [trialEndsAt, setTrialEndsAt] = useState(null);
   const [currentTime, setCurrentTime] = useState(Date.now());
-  const [totalSlots] = useState(4500);
+  const [totalSlots] = useState(5000);
   const [mediaType, setMediaType] = useState("video");
   const [pollVote, setPollVote] = useState(null);
   const [screen, setScreen] = useState("home");
@@ -840,6 +895,7 @@ export default function App() {
   const [guideStep, setGuideStep] = useState(0);
   const professionalProjectCounter = useRef(0);
   const [isKnowMoreOpen, setIsKnowMoreOpen] = useState(false);
+  const [isSeatLimitInfoOpen, setIsSeatLimitInfoOpen] = useState(false);
   const [toast, setToast] = useState("");
   const notify = (message) => {
     setToast(message);
@@ -945,6 +1001,7 @@ export default function App() {
     setCurrentTime(startedAt);
     setIsTrialConfirmationOpen(false);
   };
+  const isFounder = hasPaidSubscription && !(trialSecondsRemaining > 0);
   return (
     <div className="min-h-screen bg-[#FDFBF7] pb-24 font-sans text-gray-900">
       <main className="mx-auto max-w-4xl px-4 py-5 sm:px-6">
@@ -976,6 +1033,7 @@ export default function App() {
               onCreate: startFamilyCreate,
               onSaved: () => setScreen("family-saved"),
               onKnowMore: () => setIsKnowMoreOpen(true),
+              onSeatLimitInfo: () => setIsSeatLimitInfoOpen(true),
               onStartTrial: () => setIsTrialConfirmationOpen(true),
               trialCountdown,
               mediaType,
@@ -1076,7 +1134,8 @@ export default function App() {
           <button
             type="button"
             onClick={() => setScreen("home")}
-            className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 text-gray-500 transition hover:bg-gray-50 hover:text-[#047857]"
+            aria-current={screen === "home" ? "page" : undefined}
+            className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 transition hover:bg-gray-50 hover:text-[#047857] ${screen === "home" ? "text-[#047857]" : "text-gray-500"}`}
           >
             <Home size={17} />
             <span className="text-[10px] font-bold uppercase">Home</span>
@@ -1126,6 +1185,9 @@ export default function App() {
           claimedSlots={claimedSlots}
           totalSlots={totalSlots}
         />
+      )}
+      {isSeatLimitInfoOpen && (
+        <SeatLimitInfoModal onClose={() => setIsSeatLimitInfoOpen(false)} />
       )}
       {isKnowMoreOpen && (
         <Modal
