@@ -1025,7 +1025,7 @@ export default function App() {
   };
   const isFounder = hasPaidSubscription && !(trialSecondsRemaining > 0);
   return (
-    <div className="min-h-screen bg-[#FDFBF7] pb-24 font-sans text-gray-900">
+    <div className="min-h-screen bg-[#065F46] pb-24 font-sans text-gray-900">
       <main className="mx-auto max-w-4xl px-4 py-5 sm:px-6">
         <header className="mb-6 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
@@ -1090,7 +1090,7 @@ export default function App() {
           />
         )}
         {(screen === "family-picker" || screen === "professional-picker") && selectedFile && (
-          <div className="fixed inset-0 z-40 overflow-y-auto bg-[#FDFBF7] px-4 py-6">
+          <div className="fixed inset-0 z-40 overflow-y-auto bg-[#065F46] px-4 py-6">
             <VideoConfirmation
               file={selectedFile}
               mode={screen === "professional-picker" ? "Professional" : "Family"}
