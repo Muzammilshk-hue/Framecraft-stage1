@@ -5,7 +5,7 @@ export default function SubscriptionPlans() {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   return (
-    <div className="flex flex-col items-center p-6 bg-[#065F46] min-h-screen pt-12">
+    <div className="flex flex-col items-center p-6 app-background min-h-screen pt-12">
       <h1 className="text-3xl font-bold text-gray-800 mb-6">Choose Your Plan</h1>
 
       {/* Early Adopter Message */}

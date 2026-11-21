@@ -197,7 +197,7 @@ function ActionButton({ icon: Icon, label, onClick }) {
     <button
       type="button"
       onClick={onClick}
-      className="flex min-h-20 flex-col items-center justify-center gap-2 rounded-2xl border border-gray-100 bg-[#FDFBF7] px-2 py-3 text-xs font-bold text-[#047857] shadow-sm transition hover:border-[#047857]/30 hover:bg-emerald-50 active:scale-[.98]"
+      className="gold-action-tile flex min-h-20 flex-col items-center justify-center gap-2 rounded-2xl border border-gray-100 bg-[#FDFBF7] px-2 py-3 text-xs font-bold text-[#047857] shadow-sm transition hover:border-[#047857]/30 hover:bg-emerald-50 active:scale-[.98]"
     >
       <Icon size={21} strokeWidth={1.8} />
       {label}
@@ -601,11 +601,11 @@ function HomeScreen({
     <>
       <section className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-6">
         <div className="flex items-center justify-between">
-          <span className="rounded-full bg-[#D4AF37]/15 px-3 py-1 text-[10px] font-extrabold uppercase tracking-widest text-[#8a6d0b]">
-            Stage 1 Founding Offer
+          <span className="gold-metallic-surface gold-shine gold-shine-badge rounded-full px-3 py-1 text-[10px] font-extrabold uppercase tracking-widest">
+            <span className="gold-shine-content">Stage 1 Founding Offer</span>
           </span>
           <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-[#047857]">
+            <span className="gold-metallic-text text-xs font-semibold">
               ₹30 forever
             </span>
             <button
@@ -650,9 +650,9 @@ function HomeScreen({
           <button
             type="button"
             onClick={onClaim}
-            className="order-1 w-full rounded-2xl bg-[#047857] py-3.5 text-sm font-bold uppercase tracking-wide text-white shadow-md hover:bg-[#2d5a43]"
+            className="gold-primary-button gold-shine gold-shine-button order-1 w-full rounded-2xl py-3.5 text-sm font-bold uppercase tracking-wide shadow-md"
           >
-            CLAIM MY SPOT — JUST ₹30 →
+            <span className="gold-shine-content">CLAIM MY SPOT — JUST ₹30 →</span>
           </button>
           {trialCountdown ? (
             <div
@@ -684,7 +684,7 @@ function HomeScreen({
               key={id}
               aria-pressed={mediaType === id}
               onClick={() => setMediaType(id)}
-              className={`flex flex-1 items-center justify-center gap-2 rounded-full py-2.5 text-sm font-bold ${mediaType === id ? "bg-[#047857] text-white shadow" : "text-gray-500"}`}
+              className={`flex flex-1 items-center justify-center gap-2 rounded-full py-2.5 text-sm font-bold ${mediaType === id ? "bg-[#047857] text-white shadow gold-selected-tab" : "text-gray-500"}`}
             >
               {id === "video" ? <Sparkles size={16} /> : <Image size={16} />}
               {label}
@@ -778,7 +778,7 @@ function HomeScreen({
           ))}
         </div>
       </section>
-      <section id="shop" className="scroll-mt-4 relative mt-6 overflow-hidden rounded-2xl border border-gray-100 bg-gray-900 p-6 text-white shadow-sm">
+      <section id="shop" className="gold-shop-card scroll-mt-4 relative mt-6 overflow-hidden rounded-2xl border border-gray-100 bg-gray-900 p-6 text-white shadow-sm">
         <div className="pointer-events-none select-none blur-[2px] opacity-50">
           <div className="flex gap-3">
             <div className="h-20 flex-1 rounded-2xl bg-[#047857]/60" />
@@ -788,10 +788,10 @@ function HomeScreen({
           <div className="mt-4 h-3 w-2/3 rounded bg-white/20" />
           <div className="mt-2 h-3 w-1/2 rounded bg-white/10" />
         </div>
-        <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/30 text-center">
-          <LockKeyhole size={22} className="mb-2 text-[#D4AF37]" />
+        <div className="gold-shop-content absolute inset-0 flex flex-col items-center justify-center bg-black/30 text-center">
+          <LockKeyhole size={22} className="gold-metallic-icon mb-2" />
           <h2 className="text-xl font-black">
-            Shop <span className="text-[#D4AF37]">(Coming Soon)</span>
+            Shop <span className="gold-metallic-text gold-metallic-text-on-dark">(Coming Soon)</span>
           </h2>
           <p className="mt-1 text-xs text-white/70">
             Stage 2 creator templates & assets
@@ -1025,7 +1025,7 @@ export default function App() {
   };
   const isFounder = hasPaidSubscription && !(trialSecondsRemaining > 0);
   return (
-    <div className="min-h-screen bg-[#065F46] pb-24 font-sans text-gray-900">
+    <div className="min-h-screen app-background pb-24 font-sans text-gray-900">
       <main className="mx-auto max-w-4xl px-4 py-5 sm:px-6">
         <header className="mb-6 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
@@ -1090,7 +1090,7 @@ export default function App() {
           />
         )}
         {(screen === "family-picker" || screen === "professional-picker") && selectedFile && (
-          <div className="fixed inset-0 z-40 overflow-y-auto bg-[#065F46] px-4 py-6">
+          <div className="fixed inset-0 z-40 overflow-y-auto app-background px-4 py-6">
             <VideoConfirmation
               file={selectedFile}
               mode={screen === "professional-picker" ? "Professional" : "Family"}
