@@ -9,24 +9,318 @@
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
+      :root {
+        --app-background: #065F46;
+        --gold-base: #C5A46D;
+        --gold-highlight: #FFF4D6;
+        --gold-rich: #D4AF37;
+        --gold-antique: #A8894A;
+        --gold-bronze: #725522;
+        --gold-shadow: #8C6A2F;
+        --gold-border: #E6D5A8;
+        --gold-ink: #4a3900;
+        --gold-highlight-rgb: 255 244 214;
+        --gold-base-rgb: 197 164 109;
+        --gold-border-rgb: 230 213 168;
+        --gold-bronze-rgb: 114 85 34;
+        --gold-shadow-rgb: 140 106 47;
+        --gold-highlight-soft: rgb(var(--gold-highlight-rgb) / 52%);
+        --gold-highlight-strong: rgb(var(--gold-highlight-rgb) / 88%);
+        --gold-border-soft: rgb(var(--gold-border-rgb) / 68%);
+        --gold-bronze-soft: rgb(var(--gold-bronze-rgb) / 32%);
+        --gold-metallic: linear-gradient(
+          110deg,
+          var(--gold-bronze) 0%,
+          var(--gold-antique) 20%,
+          var(--gold-highlight) 42%,
+          var(--gold-base) 58%,
+          var(--gold-shadow) 80%,
+          var(--gold-rich) 100%
+        );
+        --gold-metallic-text: linear-gradient(
+          110deg,
+          var(--gold-bronze) 0%,
+          var(--gold-shadow) 22%,
+          var(--gold-antique) 39%,
+          var(--gold-highlight) 43%,
+          var(--gold-antique) 47%,
+          var(--gold-bronze) 58%,
+          var(--gold-shadow) 80%,
+          var(--gold-bronze) 100%
+        );
+        --gold-metallic-text-on-dark: linear-gradient(
+          110deg,
+          var(--gold-antique) 0%,
+          var(--gold-rich) 20%,
+          var(--gold-highlight) 42%,
+          var(--gold-base) 58%,
+          var(--gold-highlight) 80%,
+          var(--gold-rich) 100%
+        );
+      }
+
       html,
       body,
       #root {
         min-height: 100%;
-        background-color: #065F46;
+        background-color: var(--app-background);
       }
 
       body {
         margin: 0;
       }
 
-      #root .min-h-screen {
-        background-color: #065F46 !important;
+      #root .min-h-screen,
+      #root .app-background {
+        background-color: var(--app-background) !important;
+      }
+
+      #root .gold-metallic-surface {
+        background-color: var(--gold-base);
+        background-image: var(--gold-metallic);
+        border: 1px solid var(--gold-border);
+        color: var(--gold-ink);
+        box-shadow:
+          inset 0 1px 0 var(--gold-highlight-soft),
+          inset 0 -2px 0 var(--gold-bronze-soft),
+          0 1px 3px rgb(var(--gold-bronze-rgb) / 20%);
+      }
+
+      #root .gold-shine {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+      }
+
+      #root .gold-shine::before,
+      #root .gold-shine::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      #root .gold-shine-content {
+        position: relative;
+        z-index: 1;
+      }
+
+      #root .gold-shine-badge::before {
+        background-image:
+          linear-gradient(
+            116deg,
+            transparent 42%,
+            rgb(var(--gold-highlight-rgb) / 14%) 46%,
+            var(--gold-highlight-strong) 48%,
+            rgb(var(--gold-highlight-rgb) / 18%) 50%,
+            transparent 54%
+          ),
+          linear-gradient(
+            68deg,
+            transparent 43%,
+            rgb(var(--gold-highlight-rgb) / 10%) 46%,
+            rgb(var(--gold-highlight-rgb) / 72%) 48%,
+            transparent 51%
+          );
+        background-size: 56% 150%, 32% 130%;
+        background-position: 7% -20%, 96% 10%;
+        background-repeat: no-repeat;
+        opacity: 0.82;
+      }
+
+      #root .gold-shine-badge::after {
+        background: linear-gradient(
+          180deg,
+          rgb(var(--gold-highlight-rgb) / 42%),
+          transparent 46%,
+          transparent 72%,
+          rgb(var(--gold-bronze-rgb) / 12%)
+        );
+        opacity: 0.78;
+      }
+
+      #root .gold-primary-button {
+        background-color: var(--gold-base);
+        background-image: var(--gold-metallic);
+        border: 1px solid var(--gold-highlight);
+        color: var(--gold-ink);
+        box-shadow:
+          inset 0 1px 0 var(--gold-highlight-strong),
+          inset 0 -2px 0 rgb(var(--gold-bronze-rgb) / 42%),
+          0 4px 10px rgb(var(--gold-bronze-rgb) / 24%);
+        text-shadow: 0 1px 0 rgb(var(--gold-highlight-rgb) / 34%);
+      }
+
+      #root .gold-shine-button::before {
+        background-image:
+          linear-gradient(
+            118deg,
+            transparent 38%,
+            rgb(var(--gold-highlight-rgb) / 12%) 42%,
+            var(--gold-highlight-strong) 44%,
+            rgb(var(--gold-highlight-rgb) / 24%) 46%,
+            transparent 50%
+          ),
+          linear-gradient(
+            72deg,
+            transparent 43%,
+            rgb(var(--gold-highlight-rgb) / 10%) 46%,
+            rgb(var(--gold-highlight-rgb) / 74%) 48%,
+            transparent 51%
+          ),
+          linear-gradient(
+            132deg,
+            transparent 43%,
+            rgb(var(--gold-highlight-rgb) / 12%) 46%,
+            rgb(var(--gold-highlight-rgb) / 70%) 48%,
+            transparent 51%
+          );
+        background-size: 46% 160%, 31% 128%, 24% 118%;
+        background-position: 8% -18%, 102% -8%, 72% 112%;
+        background-repeat: no-repeat;
+        opacity: 0.82;
+      }
+
+      #root .gold-shine-button::after {
+        background: linear-gradient(
+          180deg,
+          rgb(var(--gold-highlight-rgb) / 48%),
+          transparent 35%,
+          transparent 72%,
+          rgb(var(--gold-bronze-rgb) / 16%)
+        );
+        opacity: 0.7;
+      }
+
+      #root .gold-metallic-text {
+        background-color: var(--gold-base);
+        background-image: var(--gold-metallic-text);
+        background-size: 100% 100%;
+        background-clip: text;
+        -webkit-background-clip: text;
+        color: var(--gold-base);
+        -webkit-text-fill-color: transparent;
+        filter:
+          drop-shadow(0 0 0.5px var(--gold-bronze))
+          drop-shadow(0 1px 0 rgb(var(--gold-bronze-rgb) / 42%));
+      }
+
+      #root .gold-metallic-text-on-dark {
+        background-image: var(--gold-metallic-text-on-dark);
+      }
+
+      #root .gold-selected-tab {
+        outline: 1px solid var(--gold-border);
+        outline-offset: -2px;
+        box-shadow:
+          inset 0 1px 0 rgb(var(--gold-highlight-rgb) / 42%),
+          0 0 0 1px var(--gold-bronze-soft);
+      }
+
+      #root .gold-action-tile {
+        border-color: var(--gold-border-soft);
+        box-shadow:
+          inset 0 1px 0 rgb(var(--gold-highlight-rgb) / 42%),
+          0 1px 3px rgb(var(--gold-bronze-rgb) / 10%);
+      }
+
+      #root .gold-shop-card {
+        position: relative;
+        isolation: isolate;
+        border: 1px solid transparent;
+        background-image:
+          linear-gradient(#111827, #111827),
+          var(--gold-metallic);
+        background-origin: padding-box, border-box;
+        background-clip: padding-box, border-box;
+        box-shadow:
+          0 0 0 1px var(--gold-bronze),
+          inset 0 0 0 1px rgb(var(--gold-highlight-rgb) / 16%),
+          0 8px 18px rgb(var(--gold-bronze-rgb) / 30%);
+      }
+
+      #root .gold-shop-card::before,
+      #root .gold-shop-card::after {
+        content: "";
+        position: absolute;
+        pointer-events: none;
+      }
+
+      #root .gold-shop-card::before {
+        inset: 5px;
+        z-index: 2;
+        border: 1px solid var(--gold-border);
+        border-radius: 11px;
+        box-shadow: inset 0 0 0 1px rgb(var(--gold-highlight-rgb) / 22%);
+        opacity: 0.82;
+      }
+
+      #root .gold-shop-card::after {
+        inset: 0;
+        z-index: 1;
+        background-image:
+          linear-gradient(
+            126deg,
+            transparent 43%,
+            rgb(var(--gold-highlight-rgb) / 18%) 46%,
+            var(--gold-highlight-strong) 48%,
+            rgb(var(--gold-base-rgb) / 54%) 50%,
+            transparent 54%
+          ),
+          linear-gradient(
+            62deg,
+            transparent 42%,
+            rgb(var(--gold-highlight-rgb) / 12%) 45%,
+            rgb(var(--gold-highlight-rgb) / 82%) 47%,
+            transparent 51%
+          ),
+          linear-gradient(
+            138deg,
+            transparent 44%,
+            rgb(var(--gold-highlight-rgb) / 16%) 47%,
+            rgb(var(--gold-highlight-rgb) / 74%) 49%,
+            transparent 53%
+          ),
+          linear-gradient(
+            44deg,
+            transparent 42%,
+            rgb(var(--gold-highlight-rgb) / 12%) 45%,
+            rgb(var(--gold-highlight-rgb) / 80%) 47%,
+            transparent 51%
+          );
+        background-size: 38% 55%, 34% 49%, 30% 43%, 36% 51%;
+        background-position: left top, right top, left bottom, right bottom;
+        background-repeat: no-repeat;
+        opacity: 0.9;
+      }
+
+      #root .gold-shop-content {
+        z-index: 3;
+      }
+
+      #root .gold-metallic-icon {
+        color: var(--gold-rich);
+        stroke: url(#gold-metallic-stroke) var(--gold-rich);
+        filter: drop-shadow(0 1px 1px rgb(var(--gold-bronze-rgb) / 52%));
       }
     </style>
   </head>
   <body>
     <div id="root"></div>
+    <svg aria-hidden="true" focusable="false" style="position: absolute; width: 0; height: 0; overflow: hidden">
+      <defs>
+        <linearGradient id="gold-metallic-stroke" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" style="stop-color: var(--gold-bronze)" />
+          <stop offset="20%" style="stop-color: var(--gold-antique)" />
+          <stop offset="42%" style="stop-color: var(--gold-highlight)" />
+          <stop offset="58%" style="stop-color: var(--gold-base)" />
+          <stop offset="80%" style="stop-color: var(--gold-shadow)" />
+          <stop offset="100%" style="stop-color: var(--gold-rich)" />
+        </linearGradient>
+      </defs>
+    </svg>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
