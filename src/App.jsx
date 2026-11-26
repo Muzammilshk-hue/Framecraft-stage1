@@ -1,4 +1,4 @@
-import { useState , useRef} from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
 import FrameAI from "./components/FrameAI";
 import {
   Aperture,
