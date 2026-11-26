@@ -1,3 +1,4 @@
+import { useState } from "react";
 import FrameAI from "./components/FrameAI";
 import {
   Aperture,
