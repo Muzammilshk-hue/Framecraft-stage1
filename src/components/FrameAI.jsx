@@ -74,7 +74,7 @@ export default function FrameAI({ mode = "Family", currentSettings = {}, onApply
           </div>
         </div>
         <span className="rounded-full bg-[#047857]/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#047857]">
-          Gemini 2.5 Flash
+          FrameAi X.2.7
         </span>
       </div>
 

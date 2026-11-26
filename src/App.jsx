@@ -57,7 +57,7 @@ const navigationItems = [
 ];
 const COMPARISON_ROWS = [
   ["Workspace Editors", "Full Access", "Full Access"],
-  ["FrameAI Assistant", "Standard Guidance", "Enhanced Gemini AI Engine"],
+  ["FrameAI Assistant", "Standard Guidance", "FrameAi X.2.7 Engine"],
   [
     "Inventory Earning Slots",
     "0 Slots",
