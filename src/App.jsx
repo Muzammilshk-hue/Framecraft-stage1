@@ -1020,6 +1020,7 @@ function ProfessionalPlan({ project, onBack, onApprove }) {
 
 function ProfessionalEditor({ project, guideOpen, setGuideOpen, guideStep, setGuideStep, onBack, onComplete }) {
   const [editorOpened, setEditorOpened] = useState(false);
+  const [aiSettings, setAiSettings] = useState({ brightness: 100, contrast: 100, saturation: 100, warmth: 0, presetName: "Normal" });
   const [guidanceInfoOpen, setGuidanceInfoOpen] = useState(false);
   const guidanceUnavailable = project.guidanceStatus === "skipped-incomplete";
   const source = useMemo(() => URL.createObjectURL(project.file), [project.file]);
@@ -1061,7 +1062,6 @@ function ProfessionalEditor({ project, guideOpen, setGuideOpen, guideStep, setGu
     );
   }
 
-  const [aiSettings, setAiSettings] = useState({ brightness: 100, contrast: 100, saturation: 100, warmth: 0, presetName: "Normal" });
   return (
     <section className="mx-auto max-w-4xl">
       <div className="mb-4 flex items-center justify-between gap-3"><button type="button" onClick={onBack} className="flex items-center gap-2 text-sm font-bold text-gray-500"><ArrowLeft size={17} /> Home</button><span className="text-xs font-semibold text-amber-600">Professional draft · not rendered</span></div>
