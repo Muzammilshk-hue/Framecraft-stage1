@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import FrameAI from "./components/FrameAI";
 import {
   Aperture,
   ArrowLeft,
@@ -400,15 +400,22 @@ function VideoConfirmation({ file, onContinue, onCancel, mode = "Family" }) {
 
 function EditorWorkspace({ project, onBack, onSave, onExport }) {
   const [saved, setSaved] = useState(false);
+  const [currentSettings, setCurrentSettings] = useState({ brightness: 100, contrast: 100, saturation: 100, warmth: 0, presetName: 'Normal' });
   const source = URL.createObjectURL(project.file);
   useEffect(() => () => URL.revokeObjectURL(source), [source]);
   const save = () => {
     onSave(project);
     setSaved(true);
   };
+  const handleApplySuggestions = (newSuggestions) => {
+    setCurrentSettings((prev) => ({
+      ...prev,
+      ...newSuggestions,
+    }));
+  };
   return (
-    <section className="mx-auto max-w-4xl">
-      <div className="mb-4 flex items-center justify-between gap-3">
+    <section className="mx-auto max-w-4xl flex flex-col gap-5">
+      <div className="flex items-center justify-between gap-3">
         <button
           type="button"
           onClick={onBack}
@@ -475,11 +482,9 @@ function EditorWorkspace({ project, onBack, onSave, onExport }) {
           </div>
           <div className="rounded-xl bg-gray-50 p-3 text-center">
             <p className="text-[10px] font-bold uppercase text-gray-400">
-              FrameAI
+              Active Preset
             </p>
-            <p className="mt-1 text-xs font-semibold text-gray-600">
-              Interface reserved
-            </p>
+            <p className="mt-1 text-xs font-semibold text-[#047857]">{currentSettings.presetName}</p>
           </div>
         </div>
         <div className="mt-5 flex flex-col gap-2 sm:flex-row">
@@ -1055,6 +1060,7 @@ function ProfessionalEditor({ project, guideOpen, setGuideOpen, guideStep, setGu
     );
   }
 
+  const [aiSettings, setAiSettings] = useState({ brightness: 100, contrast: 100, saturation: 100, warmth: 0, presetName: "Normal" });
   return (
     <section className="mx-auto max-w-4xl">
       <div className="mb-4 flex items-center justify-between gap-3"><button type="button" onClick={onBack} className="flex items-center gap-2 text-sm font-bold text-gray-500"><ArrowLeft size={17} /> Home</button><span className="text-xs font-semibold text-amber-600">Professional draft · not rendered</span></div>
@@ -1073,6 +1079,7 @@ function ProfessionalEditor({ project, guideOpen, setGuideOpen, guideStep, setGu
         {guidePanel}
         <button type="button" onClick={onComplete} disabled className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-gray-100 py-3 text-sm font-bold text-gray-400" title="Available after a real edit is completed"><Check size={17} /> Complete edit unavailable until editor is connected</button>
       </div>
+      <FrameAI mode="Professional" currentSettings={aiSettings} onApplySuggestions={(s) => setAiSettings((prev) => ({ ...prev, ...s }))} />
     </section>
   );
 }
