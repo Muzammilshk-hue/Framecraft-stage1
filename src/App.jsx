@@ -588,6 +588,11 @@ function HomeScreen({
   professionalActions,
 }) {
   const progress = Math.min(100, Math.round((claimedSlots / totalSlots) * 100));
+  const [frameAiToast, setFrameAiToast] = useState("");
+  const showFrameAiToast = () => {
+    setFrameAiToast("Preserved for later");
+    window.setTimeout(() => setFrameAiToast(""), 2000);
+  };
   return (
     <>
       <section className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-6">
@@ -717,6 +722,31 @@ function HomeScreen({
                 ))}
               </div>
             </div>
+            <section className="scroll-mt-4 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
+              <h2 className="font-black">FrameAI Studio</h2>
+              <div className="mt-4 grid grid-cols-3 gap-2 sm:gap-3">
+                {["Clipping", "2-D Animation", "AI Video Maker"].map((label) => (
+                  <div
+                    key={label}
+                    className="gold-action-tile flex min-h-20 items-center justify-center rounded-2xl border border-gray-100 bg-[#FDFBF7] px-2 py-3 text-center text-xs font-bold text-[#047857] shadow-sm"
+                  >
+                    {label}
+                  </div>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={showFrameAiToast}
+                className="gold-action-tile mt-3 flex min-h-12 w-full items-center justify-center rounded-2xl border border-gray-100 bg-[#FDFBF7] px-3 py-3 text-sm font-bold text-[#047857] shadow-sm transition hover:border-[#047857]/30 hover:bg-emerald-50 active:scale-[.98]"
+              >
+                Analytics
+              </button>
+              {frameAiToast && (
+                <p role="status" className="mt-2 text-center text-xs font-semibold text-[#047857]">
+                  {frameAiToast}
+                </p>
+              )}
+            </section>
           </>
         ) : (
           <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
