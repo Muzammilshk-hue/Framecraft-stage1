@@ -36,8 +36,8 @@ import {
 } from "lucide-react";
 import {
   createEmptyProfessionalBriefing,
-  createRecommendedProfessionalBriefing,
   isProfessionalBriefingComplete,
+  PROFESSIONAL_BRIEFING_FIELDS,
   PROFESSIONAL_QUESTIONS,
 } from "./professionalBriefing.js";
 
@@ -401,18 +401,11 @@ function VideoConfirmation({ file, onContinue, onCancel, mode = "Family" }) {
 
 function EditorWorkspace({ project, onBack, onSave, onExport }) {
   const [saved, setSaved] = useState(false);
-  const [currentSettings, setCurrentSettings] = useState({ brightness: 100, contrast: 100, saturation: 100, warmth: 0, presetName: 'Normal' });
   const source = URL.createObjectURL(project.file);
   useEffect(() => () => URL.revokeObjectURL(source), [source]);
   const save = () => {
     onSave(project);
     setSaved(true);
-  };
-  const handleApplySuggestions = (newSuggestions) => {
-    setCurrentSettings((prev) => ({
-      ...prev,
-      ...newSuggestions,
-    }));
   };
   return (
     <section className="mx-auto max-w-4xl flex flex-col gap-5">
@@ -466,28 +459,14 @@ function EditorWorkspace({ project, onBack, onSave, onExport }) {
             connect here when the video engine is added.
           </p>
         </div>
-        <div className="mt-5 grid grid-cols-3 gap-2">
-          <div className="rounded-xl bg-gray-50 p-3 text-center">
-            <p className="text-[10px] font-bold uppercase text-gray-400">
-              Timeline
-            </p>
-            <p className="mt-1 text-xs font-semibold text-gray-600">Reserved</p>
+        <details className="mt-4 rounded-xl border border-gray-100 px-3 py-2 text-xs text-gray-500">
+          <summary className="cursor-pointer font-semibold">Workspace details</summary>
+          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 leading-5">
+            <p><span className="font-semibold text-gray-700">Timeline:</span> Reserved</p>
+            <p><span className="font-semibold text-gray-700">Tools:</span> Ready to connect</p>
+            <p className="break-all"><span className="font-semibold text-gray-700">Project ID:</span> {project.id}</p>
           </div>
-          <div className="rounded-xl bg-gray-50 p-3 text-center">
-            <p className="text-[10px] font-bold uppercase text-gray-400">
-              Tools
-            </p>
-            <p className="mt-1 text-xs font-semibold text-gray-600">
-              Ready to connect
-            </p>
-          </div>
-          <div className="rounded-xl bg-gray-50 p-3 text-center">
-            <p className="text-[10px] font-bold uppercase text-gray-400">
-              Active Preset
-            </p>
-            <p className="mt-1 text-xs font-semibold text-[#047857]">{currentSettings.presetName}</p>
-          </div>
-        </div>
+        </details>
         <div className="mt-5 flex flex-col gap-2 sm:flex-row">
           <button
             type="button"
@@ -877,16 +856,9 @@ function ProfessionalBriefing({
     }
   };
 
-  const toggleRecommendation = () => {
-    if (recommendationSelected) {
-      setClearConfirmationOpen(true);
-      return;
-    }
-
-    setAnswers(createRecommendedProfessionalBriefing());
-    setRecommendationSelected(true);
-    setGenerationError("");
-  };
+  const hasBriefingText = PROFESSIONAL_BRIEFING_FIELDS.some(
+    (key) => (answers[key] ?? "").trim().length > 0,
+  );
 
   const clearForm = () => {
     setAnswers(createEmptyProfessionalBriefing());
@@ -948,11 +920,11 @@ function ProfessionalBriefing({
         <div className="mt-5 flex flex-col gap-3">
           <button
             type="button"
-            onClick={toggleRecommendation}
-            disabled={isGeneratingPlan}
-            className="self-start rounded-2xl border border-[#047857] px-4 py-3 text-sm font-bold text-[#047857]"
+            onClick={() => setClearConfirmationOpen(true)}
+            disabled={isGeneratingPlan || !hasBriefingText}
+            className="self-start rounded-2xl border border-[#047857] px-4 py-3 text-sm font-bold text-[#047857] disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {recommendationSelected ? "Clear" : "Recommend for Me"}
+            Clear all
           </button>
           <button
             type="button"
@@ -969,11 +941,10 @@ function ProfessionalBriefing({
       {clearConfirmationOpen && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm">
           <section role="dialog" aria-modal="true" aria-labelledby="clear-briefing-title" className="w-full max-w-sm rounded-2xl border border-gray-100 bg-white p-5 shadow-2xl">
-            <h3 id="clear-briefing-title" className="text-lg font-black">Clear project details?</h3>
-            <p className="mt-2 text-sm leading-6 text-gray-600">This will erase every answer in the form. Do you want to continue?</p>
+            <h3 id="clear-briefing-title" className="text-lg font-black">Are you sure you want to delete all text?</h3>
             <div className="mt-5 flex justify-end gap-2">
               <button type="button" onClick={() => setClearConfirmationOpen(false)} className="rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-600">Cancel</button>
-              <button type="button" onClick={clearForm} className="rounded-xl bg-red-700 px-4 py-2.5 text-sm font-bold text-white">Clear form</button>
+              <button type="button" onClick={clearForm} className="rounded-xl bg-red-700 px-4 py-2.5 text-sm font-bold text-white">Confirm</button>
             </div>
           </section>
         </div>
@@ -1080,7 +1051,7 @@ function ProfessionalEditor({ project, guideOpen, setGuideOpen, guideStep, setGu
         {guidePanel}
         <button type="button" onClick={onComplete} disabled className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-gray-100 py-3 text-sm font-bold text-gray-400" title="Available after a real edit is completed"><Check size={17} /> Complete edit unavailable until editor is connected</button>
       </div>
-      <FrameAI mode="Professional" currentSettings={aiSettings} onApplySuggestions={(s) => setAiSettings((prev) => ({ ...prev, ...s }))} />
+      {isProfessionalBriefingComplete(project.briefing) && <FrameAI mode="Professional" currentSettings={aiSettings} onApplySuggestions={(s) => setAiSettings((prev) => ({ ...prev, ...s }))} />}
     </section>
   );
 }
