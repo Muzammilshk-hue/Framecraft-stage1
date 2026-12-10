@@ -6,6 +6,8 @@ export type ProgramPreviewProps = {
   previewUrl: string | null;
   isPlaying: boolean;
   hasClips: boolean;
+  canvasWidth?: number;
+  canvasHeight?: number;
 };
 
 function emptyMessage(hasClips: boolean, frame: VisualFrame | null, previewUrl: string | null): string {
@@ -16,16 +18,18 @@ function emptyMessage(hasClips: boolean, frame: VisualFrame | null, previewUrl: 
 }
 
 /** Shows the visual clip at the playhead. Timeline audio clips are not mixed into this preview yet. */
-export function ProgramPreview({ frame, previewUrl, isPlaying, hasClips }: ProgramPreviewProps) {
+export function ProgramPreview({ frame, previewUrl, isPlaying, hasClips, canvasWidth, canvasHeight }: ProgramPreviewProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const sourceSeconds = frame ? frame.sourceTick / TICKS_PER_SECOND : 0;
   const showVideo = Boolean(frame && previewUrl && frame.asset.kind === "video");
   const showImage = Boolean(frame && previewUrl && frame.asset.kind === "image");
+  const aspect =
+    canvasWidth && canvasHeight && canvasHeight > 0 ? canvasWidth / canvasHeight : 16 / 9;
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video || !showVideo) return;
-    const tolerance = isPlaying ? 0.3 : 0.05;
+    const tolerance = isPlaying ? 1.0 : 0.05;
     if (Math.abs(video.currentTime - sourceSeconds) > tolerance) video.currentTime = sourceSeconds;
   }, [sourceSeconds, showVideo, isPlaying]);
 
@@ -37,7 +41,7 @@ export function ProgramPreview({ frame, previewUrl, isPlaying, hasClips }: Progr
   }, [isPlaying, showVideo]);
 
   return (
-    <figure className="program-preview" aria-label="Program preview">
+    <figure className="program-preview" aria-label="Program preview" style={{ aspectRatio: aspect }}>
       {showVideo && frame && (
         <video ref={videoRef} className="program-media" src={previewUrl ?? undefined} playsInline preload="auto" aria-label={`Preview of ${frame.asset.name}`} />
       )}

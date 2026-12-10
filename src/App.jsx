@@ -1,5 +1,7 @@
 import { useState, useRef, useEffect, useMemo } from "react";
 import FrameAI from "./components/FrameAI";
+import StudioEditor from "./components/StudioEditor";
+import { PhotoEngine } from "./photo/features/PhotoEngine";
 import {
   Aperture,
   ArrowLeft,
@@ -12,7 +14,6 @@ import {
   ListChecks,
   TrendingUp,
   CircleUserRound,
-  Download,
   FileVideo,
   Grid2X2,
   Heart,
@@ -20,10 +21,8 @@ import {
   Image,
   Info,
   LockKeyhole,
-  MoreHorizontal,
   Play,
   Plus,
-  Save,
   Settings,
   ShoppingBag,
   Sparkles,
@@ -304,7 +303,7 @@ function VideoPicker({ onSelected, onCancel, mode = "Family" }) {
     if (!file) return;
     if (!file.type.startsWith("video/")) {
       setError(
-        "Please choose a video file. Photos are not supported in {mode} Create.",
+        `Please choose a video file. Photos are not supported in ${mode} Create.`,
       );
       return;
     }
@@ -356,7 +355,7 @@ function VideoPicker({ onSelected, onCancel, mode = "Family" }) {
   );
 }
 
-function VideoConfirmation({ file, onContinue, onCancel, mode = "Family" }) {
+function VideoConfirmation({ file, onContinue, onCancel, mode = "Family", onPlanWithAi }) {
   const source = URL.createObjectURL(file);
   useEffect(() => () => URL.revokeObjectURL(source), [source]);
   return (
@@ -395,99 +394,15 @@ function VideoConfirmation({ file, onContinue, onCancel, mode = "Family" }) {
       >
         Continue to editor
       </button>
-    </section>
-  );
-}
-
-function EditorWorkspace({ project, onBack, onSave, onExport }) {
-  const [saved, setSaved] = useState(false);
-  const source = URL.createObjectURL(project.file);
-  useEffect(() => () => URL.revokeObjectURL(source), [source]);
-  const save = () => {
-    onSave(project);
-    setSaved(true);
-  };
-  return (
-    <section className="mx-auto max-w-4xl flex flex-col gap-5">
-      <div className="flex items-center justify-between gap-3">
+      {onPlanWithAi && (
         <button
           type="button"
-          onClick={onBack}
-          className="flex items-center gap-2 text-sm font-bold text-gray-500"
+          onClick={() => onPlanWithAi(file)}
+          className="mt-3 w-full rounded-2xl border border-[#047857] py-3 text-sm font-bold text-[#047857] hover:bg-emerald-50"
         >
-          <ArrowLeft size={17} /> Home
+          Plan with FrameAI first (optional)
         </button>
-        <div className="flex items-center gap-2 text-xs font-semibold text-gray-400">
-          {saved ? (
-            <>
-              <Check size={14} className="text-[#047857]" /> Saved locally
-            </>
-          ) : (
-            "Unsaved project"
-          )}
-        </div>
-      </div>
-      <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#047857]">
-              Family Mode editor
-            </p>
-            <h2 className="mt-1 truncate text-xl font-black">{project.name}</h2>
-          </div>
-          <button
-            type="button"
-            aria-label="More project actions"
-            className="rounded-full p-2 text-gray-400 hover:bg-gray-100"
-          >
-            <MoreHorizontal size={19} />
-          </button>
-        </div>
-        <div className="mt-5 overflow-hidden rounded-2xl bg-gray-950">
-          <video
-            src={source}
-            controls
-            playsInline
-            className="aspect-video w-full"
-          />
-        </div>
-        <div className="mt-5 rounded-2xl border border-dashed border-[#047857]/30 bg-emerald-50/40 p-5 text-center">
-          <Sparkles className="mx-auto text-[#047857]" size={22} />
-          <h3 className="mt-2 font-bold">Editing workspace reserved</h3>
-          <p className="mt-1 text-xs leading-5 text-gray-500">
-            Playback is ready. Trimming, effects, transitions and rendering will
-            connect here when the video engine is added.
-          </p>
-        </div>
-        <details className="mt-4 rounded-xl border border-gray-100 px-3 py-2 text-xs text-gray-500">
-          <summary className="cursor-pointer font-semibold">Workspace details</summary>
-          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 leading-5">
-            <p><span className="font-semibold text-gray-700">Timeline:</span> Reserved</p>
-            <p><span className="font-semibold text-gray-700">Tools:</span> Ready to connect</p>
-            <p className="break-all"><span className="font-semibold text-gray-700">Project ID:</span> {project.id}</p>
-          </div>
-        </details>
-        <div className="mt-5 flex flex-col gap-2 sm:flex-row">
-          <button
-            type="button"
-            onClick={save}
-            className="flex flex-1 items-center justify-center gap-2 rounded-2xl border border-[#047857] py-3 text-sm font-bold text-[#047857]"
-          >
-            <Save size={17} /> Save project
-          </button>
-          <button
-            type="button"
-            onClick={onExport}
-            className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-gray-100 py-3 text-sm font-bold text-gray-500"
-          >
-            <Download size={17} /> Export unavailable
-          </button>
-        </div>
-        <p className="mt-3 text-center text-[11px] text-gray-400">
-          Export is intentionally disabled until genuine editing and rendering
-          are available.
-        </p>
-      </div>
+      )}
     </section>
   );
 }
@@ -575,6 +490,8 @@ function HomeScreen({
   onCreate,
   onSaved,
   onKnowMore,
+  onPhotoCreate,
+  onPhotoSaved,
   onSeatLimitInfo,
   onStartTrial,
   trialCountdown,
@@ -750,16 +667,23 @@ function HomeScreen({
           </>
         ) : (
           <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
-            <h2 className="font-black">Photo Mode</h2>
-            <p className="mt-1 text-xs text-gray-500">
-              Create and manage your photo projects.
-            </p>
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="font-black">Photo Engine</h2>
+                <p className="mt-1 text-xs text-gray-500">
+                  A separate local stills workspace with framing, color and text.
+                </p>
+              </div>
+              <span className="rounded-full border border-[#C5A46D]/50 bg-[#C5A46D]/10 px-2 py-1 text-[9px] font-extrabold uppercase tracking-wide text-[#065F46]">
+                Local
+              </span>
+            </div>
             <div className="mt-4 grid grid-cols-2 gap-3">
-              <ActionButton icon={Plus} label="Create" onClick={onKnowMore} />
+              <ActionButton icon={Plus} label="Create" onClick={onPhotoCreate} />
               <ActionButton
                 icon={Bookmark}
                 label="Saved"
-                onClick={onKnowMore}
+                onClick={onPhotoSaved}
               />
             </div>
           </div>
@@ -1019,73 +943,6 @@ function ProfessionalPlan({ project, onBack, onApprove }) {
   );
 }
 
-function ProfessionalEditor({ project, guideOpen, setGuideOpen, guideStep, setGuideStep, onBack, onComplete }) {
-  const [editorOpened, setEditorOpened] = useState(false);
-  const [aiSettings, setAiSettings] = useState({ brightness: 100, contrast: 100, saturation: 100, warmth: 0, presetName: "Normal" });
-  const [guidanceInfoOpen, setGuidanceInfoOpen] = useState(false);
-  const guidanceUnavailable = project.guidanceStatus === "skipped-incomplete";
-  const source = useMemo(() => URL.createObjectURL(project.file), [project.file]);
-  useEffect(() => () => URL.revokeObjectURL(source), [source]);
-  const steps = ["Choose the strongest opening moment", "Shape the main sequence", "Review the final payoff"];
-  const guideButton = !guidanceUnavailable && (
-    <button type="button" onClick={() => setGuideOpen((open) => !open)} className="flex items-center gap-2 rounded-xl border border-[#047857] px-3 py-2 text-xs font-bold text-[#047857]"><Lightbulb size={15} /> Step-by-Step Guide</button>
-  );
-  const guidePanel = guideOpen && !guidanceUnavailable && (
-    <aside className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-4"><div className="flex items-start gap-3"><Lightbulb className="mt-0.5 shrink-0 text-[#047857]" size={18} /><div className="min-w-0"><p className="text-xs font-bold uppercase tracking-wide text-[#047857]">Guide step {guideStep + 1} of {steps.length}</p><h3 className="mt-1 font-bold">{steps[guideStep]}</h3><p className="mt-1 text-xs leading-5 text-gray-600">The actual editor control is not connected yet. Experiment freely, then mark this guidance step complete when the engine can report the action.</p><div className="mt-3 flex flex-wrap gap-2"><button type="button" onClick={() => setGuideStep((step) => Math.min(step + 1, steps.length - 1))} className="rounded-xl bg-[#047857] px-3 py-2 text-xs font-bold text-white">Mark guidance complete</button><button type="button" onClick={() => setGuideOpen(false)} className="rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-bold text-gray-600">Skip / edit manually</button></div></div></div></aside>
-  );
-
-  if (!editorOpened) {
-    return (
-      <section className="mx-auto max-w-4xl">
-        <div className="mb-4 flex items-center justify-between gap-3"><button type="button" onClick={onBack} className="flex items-center gap-2 text-sm font-bold text-gray-500"><ArrowLeft size={17} /> Home</button><span className="text-xs font-semibold text-amber-600">Professional draft · not rendered</span></div>
-        <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6">
-          <div className="flex items-start justify-between gap-3">
-            {guidanceUnavailable ? (
-              <div className="min-w-0 flex-1">
-                <button type="button" onClick={() => setGuidanceInfoOpen((open) => !open)} aria-expanded={guidanceInfoOpen} className="flex w-full items-center gap-3 rounded-2xl border border-gray-200 bg-gray-50 p-4 text-left text-gray-500">
-                  <Lightbulb className="shrink-0 text-gray-400" size={22} />
-                  <span><span className="block text-sm font-bold">AI guidance unavailable</span><span className="mt-1 block text-xs leading-5">Required project details were not supplied.</span></span>
-                </button>
-                {guidanceInfoOpen && <p role="status" className="mt-2 rounded-xl bg-gray-50 p-3 text-xs leading-5 text-gray-600"><Info size={14} className="mr-1 inline-block align-[-2px]" />Project details were not filled in, so AI guidance is unavailable for this project.</p>}
-              </div>
-            ) : (
-              <div className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl border border-emerald-100 bg-emerald-50 p-4">
-                <Lightbulb className="shrink-0 text-[#D4AF37]" size={22} />
-                <div><h2 className="text-sm font-black text-gray-900">Workspace Reserved</h2><p className="mt-1 text-xs leading-5 text-gray-600">Your project is ready to open.</p></div>
-              </div>
-            )}
-            {guideButton}
-          </div>
-          {guidePanel}
-          <button type="button" onClick={() => setEditorOpened(true)} className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#047857] px-3 py-2 text-xs font-bold text-white">Open Editor <ChevronRight size={15} /></button>
-        </div>
-      </section>
-    );
-  }
-
-  return (
-    <section className="mx-auto max-w-4xl">
-      <div className="mb-4 flex items-center justify-between gap-3"><button type="button" onClick={onBack} className="flex items-center gap-2 text-sm font-bold text-gray-500"><ArrowLeft size={17} /> Home</button><span className="text-xs font-semibold text-amber-600">Professional draft · not rendered</span></div>
-      <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6">
-        <div className="flex items-start justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#047857]">Professional Mode editor</p><h2 className="mt-1 truncate text-xl font-black">{project.name}</h2></div>{guideButton}</div>
-        <div className="mt-5 overflow-hidden rounded-2xl bg-gray-950"><video src={source} controls playsInline className="aspect-video w-full" /></div>
-        <div className="mt-5 rounded-2xl border border-dashed border-[#047857]/30 bg-emerald-50/40 p-5 text-center"><Sparkles className="mx-auto text-[#047857]" size={22} /><h3 className="mt-2 font-bold">Editing workspace reserved</h3><p className="mt-1 text-xs leading-5 text-gray-500">Real trimming, effects, transitions and rendering will connect here when the video engine is added.</p></div>
-        <details className="mt-4 rounded-xl border border-gray-100 px-3 py-2 text-xs text-gray-500">
-          <summary className="cursor-pointer font-semibold">Workspace details</summary>
-          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 leading-5">
-            <p><span className="font-semibold text-gray-700">Timeline:</span> Reserved</p>
-            <p><span className="font-semibold text-gray-700">Tools:</span> Ready to connect</p>
-            <p className="break-all"><span className="font-semibold text-gray-700">Project ID:</span> {project.id}</p>
-          </div>
-        </details>
-        {guidePanel}
-        <button type="button" onClick={onComplete} disabled className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-gray-100 py-3 text-sm font-bold text-gray-400" title="Available after a real edit is completed"><Check size={17} /> Complete edit unavailable until editor is connected</button>
-      </div>
-      {isProfessionalBriefingComplete(project.briefing) && <FrameAI mode="Professional" currentSettings={aiSettings} onApplySuggestions={(s) => setAiSettings((prev) => ({ ...prev, ...s }))} />}
-    </section>
-  );
-}
-
 function ProfessionalSaved({ projects, onOpen, onRemove, onBack }) {
   return <section className="mx-auto max-w-3xl"><button type="button" onClick={onBack} className="mb-5 flex items-center gap-2 text-sm font-bold text-gray-500"><ArrowLeft size={17} /> Back to workspace</button><div className="flex items-end justify-between"><div><p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#047857]">Professional Mode</p><h2 className="mt-1 text-2xl font-black">Saved projects</h2></div><span className="text-xs font-semibold text-gray-400">{projects.length} project{projects.length === 1 ? "" : "s"}</span></div>{projects.length === 0 ? <div className="mt-5 rounded-2xl border border-dashed border-gray-200 bg-white p-10 text-center"><Bookmark className="mx-auto text-gray-300" size={30} /><h3 className="mt-3 font-bold">No Professional projects yet</h3><p className="mt-1 text-sm text-gray-500">A genuinely completed project can be saved here after the editor is connected.</p></div> : <div className="mt-5 flex flex-col gap-3">{projects.map((project) => <article key={project.id} className="flex items-center gap-3 rounded-2xl border border-gray-100 bg-white p-3 shadow-sm"><div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gray-950 text-white"><video src={URL.createObjectURL(project.file)} muted className="size-full object-cover" /></div><div className="min-w-0 flex-1"><h3 className="truncate text-sm font-bold">{project.name}</h3><p className="mt-1 text-xs text-gray-400">Professional Mode · {project.status}</p><p className="mt-1 text-[10px] text-gray-400">Last modified {project.modified}</p></div><button type="button" onClick={() => onOpen(project)} className="rounded-xl bg-emerald-50 px-3 py-2 text-xs font-bold text-[#047857]">Open</button><button type="button" onClick={() => onRemove(project.id)} aria-label={`Remove ${project.name}`} className="rounded-xl p-2 text-gray-400 hover:bg-red-50 hover:text-red-600"><Trash2 size={17} /></button></article>)}</div>}</section>;
 }
@@ -1119,8 +976,6 @@ export default function App() {
   const [currentProfessionalProject, setCurrentProfessionalProject] = useState(null);
   const [professionalAnswers, setProfessionalAnswers] = useState(createEmptyProfessionalBriefing);
   const [recommendationSelected, setRecommendationSelected] = useState(false);
-  const [guideOpen, setGuideOpen] = useState(false);
-  const [guideStep, setGuideStep] = useState(0);
   const professionalProjectCounter = useRef(0);
   const [isKnowMoreOpen, setIsKnowMoreOpen] = useState(false);
   const [isSeatLimitInfoOpen, setIsSeatLimitInfoOpen] = useState(false);
@@ -1137,23 +992,29 @@ export default function App() {
     setSelectedFile(null);
     setScreen("professional-picker");
   };
-  const continueToProfessionalBriefing = (file) => {
+  const createProfessionalProject = (file) => {
     professionalProjectCounter.current += 1;
-    const project = {
+    return {
       id: `professional-${Date.now()}-${professionalProjectCounter.current}`,
       name: file.name,
       file,
-      status: "Briefing ready",
+      status: "Editable draft",
       modified: new Date().toLocaleString(),
       source: { name: file.name, size: file.size, type: file.type, lastModified: file.lastModified },
       history: [{ type: "import", at: new Date().toISOString(), mode: "professional" }],
       planVersion: 0,
     };
-    setCurrentProfessionalProject(project);
+  };
+  const continueToProfessionalEditor = (file) => {
+    setCurrentProfessionalProject(createProfessionalProject(file));
     setProfessionalAnswers(createEmptyProfessionalBriefing());
     setRecommendationSelected(false);
-    setGuideOpen(false);
-    setGuideStep(0);
+    setScreen("professional-editor");
+  };
+  const continueToProfessionalBriefing = (file) => {
+    setCurrentProfessionalProject({ ...createProfessionalProject(file), status: "Briefing ready" });
+    setProfessionalAnswers(createEmptyProfessionalBriefing());
+    setRecommendationSelected(false);
     setScreen("professional-briefing");
   };
   const approveProfessionalPlan = (project) => {
@@ -1199,8 +1060,20 @@ export default function App() {
       ...projects.filter((item) => item.id !== project.id),
     ]);
     setCurrentProject(savedProject);
-    setScreen("family-saved");
     notify("Family project saved");
+  };
+  const saveProfessionalProject = (project) => {
+    const savedProject = {
+      ...project,
+      savedAt: new Date(),
+      modified: new Date().toLocaleString(),
+    };
+    setProfessionalProjects((projects) => [
+      savedProject,
+      ...projects.filter((item) => item.id !== project.id),
+    ]);
+    setCurrentProfessionalProject(savedProject);
+    notify("Professional project saved");
   };
   const openProject = (project) => {
     setCurrentProject(project);
@@ -1260,10 +1133,11 @@ export default function App() {
     setIsTrialConfirmationOpen(false);
   };
   const isFounder = hasPaidSubscription && !(trialSecondsRemaining > 0);
+  const isImmersiveScreen = ["editor", "professional-editor", "photo-create", "photo-saved"].includes(screen);
   return (
-    <div className="min-h-screen app-background pb-24 font-sans text-gray-900">
-      <main className="mx-auto max-w-4xl px-4 py-5 sm:px-6">
-        <header className="mb-6 flex items-center justify-between">
+    <div className={`min-h-screen app-background font-sans text-gray-900 ${isImmersiveScreen ? "pb-0" : "pb-24"}`}>
+      <main className={isImmersiveScreen ? "min-h-screen" : "mx-auto max-w-4xl px-4 py-5 sm:px-6"}>
+        {!isImmersiveScreen && <header className="mb-6 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="flex size-10 items-center justify-center rounded-2xl bg-[#047857] text-white shadow-sm">
               <Aperture size={23} />
@@ -1286,13 +1160,15 @@ export default function App() {
               <FounderAvatar isFounder={isFounder} assignedSpot={assignedSpot} />
             </button>
           </div>
-        </header>
+        </header>}
         {screen === "home" && (
           <HomeScreen
             {...{
               onCreate: startFamilyCreate,
               onSaved: () => setScreen("family-saved"),
               onKnowMore: () => setIsKnowMoreOpen(true),
+              onPhotoCreate: () => setScreen("photo-create"),
+              onPhotoSaved: () => setScreen("photo-saved"),
               onSeatLimitInfo: () => setIsSeatLimitInfoOpen(true),
               onStartTrial: () => setIsTrialConfirmationOpen(true),
               trialCountdown,
@@ -1330,7 +1206,8 @@ export default function App() {
             <VideoConfirmation
               file={selectedFile}
               mode={screen === "professional-picker" ? "Professional" : "Family"}
-              onContinue={screen === "professional-picker" ? continueToProfessionalBriefing : continueToEditor}
+              onContinue={screen === "professional-picker" ? continueToProfessionalEditor : continueToEditor}
+              onPlanWithAi={screen === "professional-picker" ? continueToProfessionalBriefing : undefined}
               onCancel={() => setSelectedFile(null)}
             />
           </div>
@@ -1355,14 +1232,11 @@ export default function App() {
           />
         )}
         {screen === "professional-editor" && currentProfessionalProject && (
-          <ProfessionalEditor
+          <StudioEditor
             project={currentProfessionalProject}
-            guideOpen={guideOpen}
-            setGuideOpen={setGuideOpen}
-            guideStep={guideStep}
-            setGuideStep={setGuideStep}
+            mode="professional"
+            onSave={saveProfessionalProject}
             onBack={() => setScreen("home")}
-            onComplete={() => setScreen("professional-completion")}
           />
         )}
         {screen === "professional-saved" && (
@@ -1374,14 +1248,18 @@ export default function App() {
           <section className="mx-auto max-w-2xl rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-7"><p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#047857]">Professional Mode</p><h2 className="mt-2 text-2xl font-black">Finish your edit</h2><p className="mt-2 text-sm leading-6 text-gray-500">Completion-dependent actions stay unavailable until the real editor can establish a completed render.</p><div className="mt-5 grid gap-3 sm:grid-cols-2"><button type="button" disabled className="rounded-2xl bg-gray-100 py-3 text-sm font-bold text-gray-400">Analyse My Edit</button><button type="button" disabled className="rounded-2xl border border-gray-200 py-3 text-sm font-bold text-gray-400">Skip Analysis</button></div><button type="button" onClick={() => setScreen("professional-editor")} className="mt-4 w-full rounded-2xl border border-[#047857] py-3 text-sm font-bold text-[#047857]">Return to editor</button></section>
         )}
         {screen === "editor" && currentProject && (
-          <EditorWorkspace
+          <StudioEditor
             project={currentProject}
-            onBack={() => setScreen("home")}
+            mode="family"
             onSave={saveProject}
-            onExport={() =>
-              notify("Export will be enabled with the video engine")
-            }
+            onBack={() => setScreen("home")}
           />
+        )}
+        {screen === "photo-create" && (
+          <PhotoEngine initialView="create" onBack={() => setScreen("home")} />
+        )}
+        {screen === "photo-saved" && (
+          <PhotoEngine initialView="gallery" onBack={() => setScreen("home")} />
         )}
         {screen === "family-saved" && (
           <SavedFamily
@@ -1392,6 +1270,7 @@ export default function App() {
           />
         )}
       </main>
+      {!isImmersiveScreen && (
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-gray-100 bg-white/95 px-3 py-2 shadow-[0_-8px_25px_rgba(28,25,23,.08)] backdrop-blur">
         <div className="mx-auto grid max-w-4xl grid-cols-4 gap-2">
           <button
@@ -1429,6 +1308,7 @@ export default function App() {
           </button>
         </div>
       </nav>
+      )}
       {isClaimConfirmationOpen && (
         <ClaimConfirmation
           spotNumber={Math.min(claimedSlots + 1, totalSlots)}

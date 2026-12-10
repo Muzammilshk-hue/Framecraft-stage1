@@ -18,7 +18,10 @@ export function describeCompatibleTracks(kind: MediaKind): string {
 
 /** Full structural, timeline and media-compatibility check applied before any edited project is stored. */
 export function validateEditedProject(project: StudioProjectContract): string | null {
-  const structural = validateStudioProject(project);
+  // Retained activity can hold up to 1000 events and is append-only. New events
+  // are validated before the command bus merges them, and persisted events were
+  // validated on load, so replaying every event on each edit is unnecessary.
+  const structural = validateStudioProject({ ...project, activity: { ...project.activity, events: [] } });
   if (!structural.success) return structural.issues.map(({ path, message }) => `${path}: ${message}`).join("; ");
   const [timelineIssue] = validateTimeline(project);
   if (timelineIssue) return `${timelineIssue.path}: ${timelineIssue.message}`;

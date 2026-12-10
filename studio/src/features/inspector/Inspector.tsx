@@ -1,4 +1,4 @@
-import type { Clip, StudioProjectContract, Track } from "../../contracts/studio-project";
+import type { Clip, StudioProjectContract, Track, TransformSettings } from "../../contracts/studio-project";
 import { formatMemory, type MemorySnapshot } from "../../app/diagnostics";
 import type { BrowserCapabilities } from "../../app/capabilities";
 import type { StorageHealth } from "../../storage/storage-policy";
@@ -21,12 +21,16 @@ export function ClipInspector({
   selectedCount,
   onMoveToTrack,
   onReorder,
+  onSetSpeed,
+  onSetTransform,
 }: {
   selection: ClipSelection | null;
   tracks: readonly Track[];
   selectedCount: number;
   onMoveToTrack: (trackId: string) => void;
   onReorder: (toIndex: number) => void;
+  onSetSpeed?: (clipId: string, speed: number) => void;
+  onSetTransform?: (clipId: string, transform: Partial<TransformSettings>) => void;
 }) {
   return (
     <section className="inspector-section" aria-labelledby="clip-inspector-title">
@@ -41,6 +45,36 @@ export function ClipInspector({
             <div><dt>Start</dt><dd>{formatTimecode(selection.clip.startTick)}</dd></div>
             <div><dt>Source in</dt><dd>{formatTimecode(selection.clip.sourceInTick)}</dd></div>
             <div><dt>Source out</dt><dd>{formatTimecode(selection.clip.sourceOutTick)}</dd></div>
+            <div>
+              <dt>Speed</dt>
+              <dd>
+                <input
+                  type="range"
+                  min="0.25"
+                  max="4"
+                  step="0.05"
+                  value={selection.clip.speed ?? 1}
+                  onChange={(event) => onSetSpeed?.(selection.clip.id, Number(event.currentTarget.value))}
+                  aria-label={`Clip speed ${(selection.clip.speed ?? 1) * 100}%`}
+                />
+                <span className="text-[10px] text-gray-400">{Math.round((selection.clip.speed ?? 1) * 100)}%</span>
+              </dd>
+            </div>
+            <div>
+              <dt>Opacity</dt>
+              <dd>
+                <input
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.05"
+                  value={selection.clip.transform?.opacity ?? 1}
+                  onChange={(event) => onSetTransform?.(selection.clip.id, { opacity: Number(event.currentTarget.value) })}
+                  aria-label={`Clip opacity ${Math.round((selection.clip.transform?.opacity ?? 1) * 100)}%`}
+                />
+                <span className="text-[10px] text-gray-400">{Math.round((selection.clip.transform?.opacity ?? 1) * 100)}%</span>
+              </dd>
+            </div>
           </dl>
           <label className="field-label">
             Move to track

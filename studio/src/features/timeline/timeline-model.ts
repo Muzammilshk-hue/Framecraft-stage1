@@ -1,10 +1,10 @@
 import type { StudioProjectContract } from "../../contracts/studio-project";
-import { clipEndTick, TICKS_PER_SECOND, timelineEndTick } from "../../core/timeline-queries";
+import { clipEndTick, TICKS_PER_SECOND, timelineEndTick, projectDurationTicks } from "../../core/timeline-queries";
 
 export const ZOOM_LEVELS_PX_PER_SECOND = [30, 60, 120, 240] as const;
 export const DEFAULT_ZOOM_INDEX = 1;
 export const SNAP_THRESHOLD_PX = 8;
-const MIN_TIMELINE_SECONDS = 30;
+const MIN_TIMELINE_SECONDS = 5;
 const RULER_LABEL_SPACING_PX = 90;
 const RULER_STEPS_SECONDS = [0.5, 1, 2, 5, 10, 15, 30, 60] as const;
 
@@ -20,9 +20,11 @@ export function pxToTick(px: number, pxPerSecond: number): number {
   return Math.round((px / pxPerSecond) * TICKS_PER_SECOND);
 }
 
-/** Total scrollable width in ticks: the content end plus padding so the user can extend a clip. */
+/** Total scrollable width in ticks: bounded by the configured project duration
+ *  (falls back to timeline end), with a small minimum so empty timelines still
+ *  show a ruler. */
 export function timelineSpanTicks(project: StudioProjectContract): number {
-  return Math.max(timelineEndTick(project), MIN_TIMELINE_SECONDS * TICKS_PER_SECOND);
+  return Math.max(projectDurationTicks(project), timelineEndTick(project), MIN_TIMELINE_SECONDS * TICKS_PER_SECOND);
 }
 
 export function snapCandidates(project: StudioProjectContract, playheadTick: number, excludedClipIds: ReadonlySet<string>): number[] {

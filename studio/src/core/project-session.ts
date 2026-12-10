@@ -1,5 +1,5 @@
 import type { ActivityEvent } from "../contracts/activity";
-import type { MediaAsset, MediaKind, StudioProjectContract } from "../contracts/studio-project";
+import type { MediaAsset, MediaKind, StudioProjectContract, TransformSettings } from "../contracts/studio-project";
 import { AssetRegistry, scoreFileAgainstAsset } from "../storage/asset-registry";
 import { IndexedDbStudioStore, type ProjectSummary } from "../storage/indexed-db";
 import { DebouncedProjectAutosave, loadAndMigrateProject } from "../storage/project-recovery";
@@ -28,9 +28,12 @@ import {
   planMoveClips,
   planMoveTrack,
   planReorderClip,
+  planSetClipAudio,
+  planSetClipSpeed,
   planSplitClip,
   planTrackFlag,
   planTrimClip,
+  planUpdateClipTransform,
   type PlannerContext,
   type PlanOutcome,
   type TimelinePlan,
@@ -45,7 +48,7 @@ export type SaveState = { status: "idle" | "pending" | "saved" | "error"; messag
 export type ActionResult =
   | { success: true; message?: string; clampedTick?: number }
   | { success: false; message: string; needsConfirmation?: boolean; reasons?: string[] };
-export type ImportOutcome = { name: string; success: boolean; message: string };
+export type ImportOutcome = { name: string; success: boolean; message: string; assetId?: string };
 export type MediaProbe = (file: File, kind: MediaKind) => Promise<MediaMetadata>;
 export type SessionSnapshot = {
   project: StudioProjectContract | null;
@@ -180,11 +183,32 @@ export class ProjectSession {
     });
   }
 
-  importFiles(files: File[]): Promise<ImportOutcome[]> {
+  importFiles(files: File[], options: { dedupe?: boolean } = {}): Promise<ImportOutcome[]> {
     return this.enqueue(async () => {
       const outcomes: ImportOutcome[] = [];
-      for (const file of files) outcomes.push(await this.importOne(file));
+      for (const file of files) outcomes.push(await this.importOne(file, options.dedupe === true));
       return outcomes;
+    });
+  }
+
+  /**
+   * Opens the project that belongs to an external (parent app) project ID, or creates it with that ID.
+   * This keeps the iframe editor attached to the same saved project across reloads and reopen actions.
+   */
+  openOrCreateProject(projectId: string, title: string): Promise<ActionResult> {
+    return this.run(async () => {
+      const current = this.bus.current();
+      if (current?.projectId === projectId) return ok("Project already open.");
+      const loaded = await loadAndMigrateProject(projectId, this.store);
+      if (loaded.success) {
+        await this.activate(ensureDefaultTracks(loaded.project), false);
+        await this.refreshProjects();
+        return ok(loaded.migrated ? "Migrated from schema v1. Relink the original media to keep editing." : "Project reopened.");
+      }
+      if (loaded.code !== "NOT_FOUND") return fail(loaded.message);
+      await this.activate(createEmptyProject({ projectId, title, now: this.now() }), true);
+      await this.refreshProjects();
+      return ok("Project created.");
     });
   }
 
@@ -243,6 +267,18 @@ export class ProjectSession {
 
   trimClip(clipId: string, edge: "start" | "end", targetTick: number): Promise<ActionResult> {
     return this.run(() => this.commitTimelinePlan(planTrimClip(this.plannerContext(), { clipId, edge, targetTick })));
+  }
+
+  setClipSpeed(clipId: string, speed: number, ripple = false): Promise<ActionResult> {
+    return this.run(() => this.commitTimelinePlan(planSetClipSpeed(this.plannerContext(), { clipId, speed, ripple })));
+  }
+
+  setClipTransform(clipId: string, transform: Partial<TransformSettings>): Promise<ActionResult> {
+    return this.run(() => this.commitTimelinePlan(planUpdateClipTransform(this.plannerContext(), { clipId, transform })));
+  }
+
+  setClipAudio(clipId: string, gain: number): Promise<ActionResult> {
+    return this.run(() => this.commitTimelinePlan(planSetClipAudio(this.plannerContext(), { clipId, gain })));
   }
 
   splitClip(clipId: string, atTick: number): Promise<ActionResult> {
@@ -325,16 +361,30 @@ export class ProjectSession {
     this.releasePreviews();
   }
 
-  private async importOne(file: File): Promise<ImportOutcome> {
+  private async importOne(file: File, dedupe = false): Promise<ImportOutcome> {
     const kind = classifyMediaFile(file);
     if (!kind) return { name: file.name, success: false, message: "Unsupported format. Choose a video, audio, or image file." };
     try {
       const project = this.requireProject();
+      if (dedupe) {
+        const fingerprint = fingerprintFile(file);
+        const existing = project.assets.find((asset) => asset.sourceFingerprint === fingerprint);
+        if (existing) {
+          // The parent re-sent the source file, so refresh the stored reference while avoiding a duplicate asset.
+          await this.registry.saveFileReference(project.projectId, existing.id, file);
+          return { name: file.name, success: true, message: "Already in this project.", assetId: existing.id };
+        }
+      }
       const metadata = await this.probe(file, kind);
       const asset = buildMediaAsset({ id: createStudioId("asset"), file, kind, metadata });
       await this.registry.saveFileReference(project.projectId, asset.id, file);
       const result = await this.commitUndoable(this.command(MEDIA_ADD, { asset }));
-      return { name: file.name, success: result.success, message: result.success ? "Added to the media bin." : result.message };
+      return {
+        name: file.name,
+        success: result.success,
+        message: result.success ? "Added to the media bin." : result.message,
+        ...(result.success ? { assetId: asset.id } : {}),
+      };
     } catch (error) {
       return { name: file.name, success: false, message: describeError(error) };
     }

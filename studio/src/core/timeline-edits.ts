@@ -1,9 +1,10 @@
-import { DEFAULT_TIMEBASE, type Clip, type MediaAsset, type StudioProjectContract, type Track } from "../contracts/studio-project";
+import { DEFAULT_TIMEBASE, type Clip, type MediaAsset, type StudioProjectContract, type Track, type TransformSettings } from "../contracts/studio-project";
 import { getClipDurationTicks } from "../contracts/timeline-validation";
 import type { ActivityDraft } from "./commands";
 import type { TrackChange, TrackStateChange } from "./project-command-handlers";
 import { trackState } from "./project-command-handlers";
 import { describeCompatibleTracks, isTrackCompatible, validateEditedProject } from "./project-rules";
+import { DEFAULT_TRANSFORM } from "./composition";
 
 export const TICKS_PER_SECOND = DEFAULT_TIMEBASE.numerator / DEFAULT_TIMEBASE.denominator;
 export const MIN_CLIP_TICKS = Math.round(TICKS_PER_SECOND / 30);
@@ -164,7 +165,7 @@ export function planMoveClips(ctx: PlannerContext, input: { clipIds: string[]; d
   return buildPlan(project, "clip.move", working, drafts, "The moved clips would overlap other clips. Choose another position.");
 }
 
-export function planTrimClip(ctx: PlannerContext, input: { clipId: string; edge: "start" | "end"; targetTick: number }): PlanOutcome {
+export function planTrimClip(ctx: PlannerContext, input: { clipId: string; edge: "start" | "end"; targetTick: number; ripple?: boolean }): PlanOutcome {
   const { project } = ctx;
   const located = locate(project, input.clipId);
   if (!located) return fail("Clip not found.");
@@ -206,6 +207,40 @@ export function planTrimClip(ctx: PlannerContext, input: { clipId: string; edge:
   if (next.startTick === clip.startTick && next.sourceInTick === clip.sourceInTick && next.sourceOutTick === clip.sourceOutTick) {
     return fail("Nothing to trim at this position.");
   }
+
+  // Build the updated clip list for this track.
+  const updatedClips = track.clips.map((item) => item.id === clip.id ? next : item);
+
+  // Ripple editing: when the clip's end changes, move all subsequent clips on
+  // the same track left by the same delta so there are no gaps. Trimming the
+  // start edge changes when the clip begins but not when it ends, so subsequent
+  // clips are unaffected.
+  const oldEnd = clipEnd(clip);
+  const newEnd = clipEnd(next);
+  const endDelta = oldEnd - newEnd;
+  if (input.ripple && endDelta !== 0) {
+    const rippledClips = updatedClips.map((item) => {
+      if (item.id === clip.id) return item;
+      if (item.startTick >= oldEnd) {
+        return { ...item, startTick: item.startTick - endDelta };
+      }
+      return item;
+    });
+    const outcome = buildPlan(project, "clip.trim", new Map([[track.id, rippledClips]]), [
+      {
+        type: "clip.trimmed",
+        targetIds: [clip.id],
+        payload: {
+          clipId: clip.id,
+          trackId: track.id,
+          before: { startTick: clip.startTick, sourceInTick: clip.sourceInTick, sourceOutTick: clip.sourceOutTick },
+          after: { startTick: next.startTick, sourceInTick: next.sourceInTick, sourceOutTick: next.sourceOutTick },
+        },
+      },
+    ]);
+    return outcome.success ? { ...outcome, clampedTick: clamped } : outcome;
+  }
+
   const drafts: ActivityDraft[] = [{
     type: "clip.trimmed",
     targetIds: [clip.id],
@@ -216,8 +251,88 @@ export function planTrimClip(ctx: PlannerContext, input: { clipId: string; edge:
       after: { startTick: next.startTick, sourceInTick: next.sourceInTick, sourceOutTick: next.sourceOutTick },
     },
   }];
-  const outcome = buildPlan(project, "clip.trim", new Map([[track.id, track.clips.map((item) => item.id === clip.id ? next : item)]]), drafts);
+  const outcome = buildPlan(project, "clip.trim", new Map([[track.id, updatedClips]]), drafts);
   return outcome.success ? { ...outcome, clampedTick: clamped } : outcome;
+}
+
+export function planSetClipSpeed(ctx: PlannerContext, input: { clipId: string; speed: number; ripple?: boolean }): PlanOutcome {
+  const { project } = ctx;
+  const located = locate(project, input.clipId);
+  if (!located) return fail("Clip not found.");
+  const { track, clip } = located;
+  const locked = lockedMessage(track);
+  if (locked) return fail(locked);
+  const speed = Math.max(0.25, Math.min(4, Math.round(input.speed * 100) / 100));
+  const current = clip.speed ?? 1;
+  if (speed === current) return fail("Nothing to change.");
+  const oldDuration = getClipDurationTicks(clip);
+  const next = { ...clip, speed };
+  const newDuration = getClipDurationTicks(next);
+  const drafts: ActivityDraft[] = [{
+    type: "speed.changed",
+    targetIds: [clip.id],
+    payload: { clipId: clip.id, trackId: track.id, before: current, after: speed },
+  }];
+
+  // Ripple: speed change alters clip duration, so move subsequent clips.
+  if (input.ripple && oldDuration !== newDuration) {
+    const durationDelta = oldDuration - newDuration;
+    const rippledClips = track.clips.map((item) => {
+      if (item.id === clip.id) return next;
+      if (item.startTick >= clip.startTick + oldDuration) {
+        return { ...item, startTick: item.startTick - durationDelta };
+      }
+      return item;
+    });
+    const outcome = buildPlan(project, "clip.speed", new Map([[track.id, rippledClips]]), drafts);
+    return outcome.success ? { ...outcome, clampedTick: undefined } : outcome;
+  }
+
+  return buildPlan(project, "clip.speed", new Map([[track.id, track.clips.map((item) => item.id === clip.id ? next : item)]]), drafts);
+}
+
+export function planUpdateClipTransform(ctx: PlannerContext, input: { clipId: string; transform: Partial<TransformSettings> }): PlanOutcome {
+  const { project } = ctx;
+  const located = locate(project, input.clipId);
+  if (!located) return fail("Clip not found.");
+  const { track, clip } = located;
+  const locked = lockedMessage(track);
+  if (locked) return fail(locked);
+  const base = clip.transform ?? DEFAULT_TRANSFORM;
+  const nextTransform = { ...base, ...input.transform };
+  if (JSON.stringify(nextTransform) === JSON.stringify(base)) return fail("Nothing to change.");
+  const next = { ...clip, transform: nextTransform };
+  return buildPlan(project, "clip.transform", new Map([[track.id, track.clips.map((item) => item.id === clip.id ? next : item)]]), []);
+}
+
+export function planSetClipAudio(ctx: PlannerContext, input: { clipId: string; gain: number }): PlanOutcome {
+  const { project } = ctx;
+  const located = locate(project, input.clipId);
+  if (!located) return fail("Clip not found.");
+  const { track, clip } = located;
+  const locked = lockedMessage(track);
+  if (locked) return fail(locked);
+  const gain = Math.max(0, Math.min(2, Math.round(input.gain * 100) / 100));
+  const current = clip.audio?.gain ?? 1;
+  if (gain === current) return fail("Nothing to change.");
+  const next = {
+    ...clip,
+    audio: {
+      ...(clip.audio ?? {
+        gain: 1,
+        syncOffsetTicks: 0,
+        fadeInTicks: 0,
+        fadeOutTicks: 0,
+      }),
+      gain,
+    },
+  };
+  const drafts: ActivityDraft[] = [{
+    type: "audio.clip.changed",
+    targetIds: [clip.id],
+    payload: { clipId: clip.id, trackId: track.id, changes: { gain } },
+  }];
+  return buildPlan(project, "clip.audio", new Map([[track.id, track.clips.map((item) => item.id === clip.id ? next : item)]]), drafts);
 }
 
 export function planSplitClip(ctx: PlannerContext, input: { clipId: string; atTick: number }): PlanOutcome {

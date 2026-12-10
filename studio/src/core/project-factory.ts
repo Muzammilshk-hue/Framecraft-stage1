@@ -15,7 +15,7 @@ export function createEmptyProject(input: { projectId: string; title: string; no
     updatedAt: input.now,
     title: input.title.trim() || "Untitled edit",
     timebase: { ...DEFAULT_TIMEBASE },
-    canvas: { width: 1920, height: 1080, aspectPreset: "16:9", fit: "contain", background: "#000000" },
+    canvas: { width: 1920, height: 1080, aspectPreset: "16:9", fit: "contain", background: "#000000", durationTicks: 30 * 1_000_000 },
     assets: [],
     tracks: DEFAULT_TRACKS.map((template, order): Track => ({ ...template, order, clips: [] })),
     exportDefaults: { resolution: "1080p", frameRate: 30, quality: "standard", includeAudio: true },

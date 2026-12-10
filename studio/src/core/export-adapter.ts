@@ -1,38 +1,65 @@
-import type { StudioProjectContract, TimelineSegment } from "../contracts/studio-project";
-import { clipEndTick, TICKS_PER_SECOND } from "./timeline-queries";
+import type { StudioProjectContract } from "../contracts/studio-project";
+import { audioLayers, projectDurationTicks, timelineEndTick, TICKS_PER_SECOND } from "./timeline-queries";
 
-export type ExportPlan =
-  | { success: true; assetId: string; segments: TimelineSegment[] }
+export type ProjectExportPlan =
+  | {
+      success: true;
+      project: StudioProjectContract;
+      durationTicks: number;
+      durationSeconds: number;
+      includeAudio: boolean;
+      hasVisual: boolean;
+      hasAudio: boolean;
+      warnings: string[];
+    }
   | { success: false; message: string };
 
-const fail = (message: string): ExportPlan => ({ success: false, message });
+const fail = (message: string): ProjectExportPlan => ({ success: false, message });
 
 /**
- * Maps a multitrack project onto the existing single-source export engine.
- * Export is limited to one contiguous video-track sequence at normal speed; overlay and audio clips are not rendered yet.
+ * Validates a complete multitrack project for export. The plan keeps timeline
+ * timing intact, so gaps, overlays, audio tracks, speed changes, trims, splits
+ * and transitions are resolved by the shared composition/export engine.
  */
-export function planSingleSourceExport(project: StudioProjectContract): ExportPlan {
-  if (project.tracks.some((track) => track.kind !== "video" && track.clips.length > 0)) {
-    return fail("Overlay and audio clips are not included in export yet. Remove them to export the video track.");
-  }
-  const clips = project.tracks
-    .filter((track) => track.kind === "video")
-    .flatMap((track) => track.clips)
-    .sort((a, b) => a.startTick - b.startTick);
-  if (clips.length === 0) return fail("Add a video clip to the timeline before exporting.");
-  const assetIds = new Set(clips.map((clip) => clip.assetId));
-  if (assetIds.size > 1) return fail("Export currently supports one source video on the video track.");
-  const [assetId] = assetIds;
-  const asset = project.assets.find((item) => item.id === assetId);
-  if (!asset || asset.kind !== "video") return fail("The exported clip must reference a video file.");
+export function planProjectExport(project: StudioProjectContract): ProjectExportPlan {
+  const referencedAssetIds = new Set(project.tracks.flatMap((track) => track.clips.map((clip) => clip.assetId)));
+  const assets = new Map(project.assets.map((asset) => [asset.id, asset]));
+  const missingAsset = [...referencedAssetIds].find((assetId) => !assets.has(assetId));
+  if (missingAsset) return fail(`A timeline clip references missing media (${missingAsset}). Relink or remove it before exporting.`);
 
-  const segments: TimelineSegment[] = [];
-  let cursor = 0;
-  for (const clip of clips) {
-    if (clip.startTick !== cursor) return fail("Clips must be contiguous from the start of the timeline to export.");
-    if (clip.speed !== undefined && clip.speed !== 1) return fail("Speed changes are not exported yet.");
-    segments.push({ id: clip.id, sourceStart: clip.sourceInTick / TICKS_PER_SECOND, sourceEnd: clip.sourceOutTick / TICKS_PER_SECOND });
-    cursor = clipEndTick(clip);
+  const durationTicks = Math.max(projectDurationTicks(project), timelineEndTick(project));
+  if (durationTicks <= 0) return fail("Add media to the timeline before exporting.");
+  const durationSeconds = durationTicks / TICKS_PER_SECOND;
+  if (!Number.isFinite(durationSeconds) || durationSeconds <= 0) return fail("The timeline has no exportable duration.");
+
+  const visualClips = project.tracks
+    .filter((track) => track.kind !== "audio" && !track.muted)
+    .flatMap((track) => track.clips);
+  const hasVisual = visualClips.length > 0;
+  const hasAudio = audioLayers(project).length > 0;
+  if (!hasVisual && !hasAudio) return fail("All tracks are empty or muted. Unmute or add a clip before exporting.");
+
+  const warnings: string[] = [];
+  const unsupportedEffects = new Set(
+    project.tracks
+      .flatMap((track) => track.clips)
+      .flatMap((clip) => clip.effects ?? [])
+      .filter((effect) => effect.enabled)
+      .map((effect) => effect.type),
+  );
+  if (unsupportedEffects.size > 0) {
+    warnings.push(`Effect${unsupportedEffects.size === 1 ? "" : "s"} not rendered yet: ${[...unsupportedEffects].join(", ")}.`);
   }
-  return { success: true, assetId, segments };
+  if (!hasVisual) warnings.push("This project has no visual clips; the export will contain black video with the mixed audio track.");
+
+  return {
+    success: true,
+    project,
+    durationTicks,
+    durationSeconds,
+    includeAudio: project.exportDefaults.includeAudio,
+    hasVisual,
+    hasAudio,
+    warnings,
+  };
 }

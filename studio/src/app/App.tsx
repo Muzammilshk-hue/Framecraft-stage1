@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import "../styles/studio-editor.css";
-import { planSingleSourceExport } from "../core/export-adapter";
+import { planProjectExport } from "../core/export-adapter";
 import type { ActionResult, ImportOutcome } from "../core/project-session";
-import { frameAt, TICKS_PER_SECOND, timelineEndTick, type VisualFrame } from "../core/timeline-queries";
+import { clipEndTick, frameAt, TICKS_PER_SECOND, timelineEndTick, type VisualFrame } from "../core/timeline-queries";
 import type { ExportProgress, ExportResult } from "../engine/export-video";
-import type { MediaSession } from "../engine/media-session";
 import { ActivityPanel } from "../features/activity/ActivityPanel";
 import { ExportCard, type SavedExportSummary } from "../features/export/ExportCard";
 import { ClipInspector, findClipSelection, RuntimeChecks, SessionDiagnostics } from "../features/inspector/Inspector";
@@ -18,9 +17,11 @@ import { IndexedDbStudioStore } from "../storage/indexed-db";
 import { freeDerivedCacheIfLow, type StorageHealth } from "../storage/storage-policy";
 import { detectBrowserCapabilities, type BrowserCapabilities } from "./capabilities";
 import { readMemorySnapshot, type MemorySnapshot } from "./diagnostics";
+import { readEditorMode } from "./editor-mode";
 import { studioSession, useStudioSession } from "./studio-session";
+import { ContextualPanels, BottomEditingToolbar } from "../features/editor/ContextualPanels";
 
-type SavedExport = SavedExportSummary & { objectUrl: string };
+type SavedExport = SavedExportSummary & { objectUrl: string; cleanup?: () => Promise<void> };
 type ShortcutHandler = (event: KeyboardEvent) => void;
 
 function describeOutcomes(outcomes: ImportOutcome[]): string {
@@ -41,11 +42,12 @@ function isInteractiveTarget(target: EventTarget | null): boolean {
 
 export function App() {
   const snapshot = useStudioSession();
-  const { project, projects, canUndo, canRedo, missingAssetIds, previewUrls, activity, save } = snapshot;
+  const [editorMode] = useState(readEditorMode);
+  const { project, projects, missingAssetIds, previewUrls, activity, save } = snapshot;
   const [playhead, setPlayhead] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [zoomIndex, setZoomIndex] = useState(DEFAULT_ZOOM_INDEX);
-  const [snapEnabled, setSnapEnabled] = useState(true);
+  const [zoomIndex] = useState(DEFAULT_ZOOM_INDEX);
+  const [snapEnabled] = useState(true);
   const [selectedClipIds, setSelectedClipIds] = useState<string[]>([]);
   const [relinkAssetId, setRelinkAssetId] = useState<string | null>(null);
   const [localNotice, setLocalNotice] = useState<string | null>(null);
@@ -63,6 +65,9 @@ export function App() {
   playheadRef.current = playhead;
   const shortcutRef = useRef<ShortcutHandler>(() => undefined);
   const [isDraggingFile, setIsDraggingFile] = useState(false);
+  const [mobileLibraryOpen, setMobileLibraryOpen] = useState(false);
+  const [showInspector, setShowInspector] = useState(false);
+  const [editingPanel, setEditingPanel] = useState<"speed" | "volume" | "opacity" | "transform" | null>(null);
 
   const pxPerSecond = ZOOM_LEVELS_PX_PER_SECOND[clampZoomIndex(zoomIndex)];
   const endTick = project ? timelineEndTick(project) : 0;
@@ -77,7 +82,7 @@ export function App() {
     [selectedClipIds, project, assetNames],
   );
   const primarySelection = findClipSelection(project, liveSelection[0], assetNames);
-  const exportPlan = project ? planSingleSourceExport(project) : null;
+  const exportPlan = project ? planProjectExport(project) : null;
   const exportReady = exportPlan?.success === true;
   const notice = localNotice ?? snapshot.notice ?? save.message;
 
@@ -109,14 +114,92 @@ export function App() {
     seekTo(0);
   };
 
-  const importMedia = async (files: File[]) => {
-    if (!project) {
-      const created = await studioSession.createProject("Untitled edit");
-      if (!created.success) return setLocalNotice(created.message);
+  const importMedia = async (files: File[], projectTitle = "Untitled edit", projectId?: string, dedupe = false) => {
+    const current = studioSession.getSnapshot().project;
+    if (!current || (projectId && current.projectId !== projectId)) {
+      const opened = projectId
+        ? await studioSession.openOrCreateProject(projectId, projectTitle)
+        : await studioSession.createProject(projectTitle);
+      if (!opened.success) {
+        setLocalNotice(opened.message);
+        return { success: false, message: opened.message };
+      }
     }
     setLocalNotice(`Importing ${files.length} file${files.length === 1 ? "" : "s"}…`);
-    setLocalNotice(describeOutcomes(await studioSession.importFiles(files)));
+    const outcomes = await studioSession.importFiles(files, { dedupe });
+    const message = describeOutcomes(outcomes);
+    setLocalNotice(message);
+    return {
+      success: outcomes.length > 0 && outcomes.every((outcome) => outcome.success),
+      message,
+      assetId: outcomes.find((outcome) => outcome.success && outcome.assetId)?.assetId,
+    };
   };
+
+  const importMediaRef = useRef(importMedia);
+  importMediaRef.current = importMedia;
+
+  const receivedParentProjects = useRef(new Set<string>());
+
+  useEffect(() => {
+    const receiveProject = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return;
+      const data = event.data;
+
+      if (!data) return;
+
+      if (data.type === "FRAMECRAFT_PARENT_HELLO") {
+        window.parent.postMessage(
+          { type: "FRAMECRAFT_STUDIO_READY" },
+          window.location.origin,
+        );
+        return;
+      }
+
+      if (
+        data.type !== "FRAMECRAFT_IMPORT_FILE" ||
+        typeof data.projectId !== "string" ||
+        !(data.file instanceof File)
+      ) return;
+
+      if (receivedParentProjects.current.has(data.projectId)) return;
+      receivedParentProjects.current.add(data.projectId);
+
+      void (async () => {
+        const result = await importMediaRef.current(
+          [data.file],
+          typeof data.projectName === "string" ? data.projectName : "FrameCraft project",
+          data.projectId,
+          true,
+        );
+        // Opening a parent project should land on a usable timeline, but must not add duplicate clips on reopen.
+        const importedProject = studioSession.getSnapshot().project;
+        if (result.success && result.assetId && importedProject && importedProject.projectId === data.projectId && timelineEndTick(importedProject) === 0) {
+          await studioSession.addAssetToTimeline(result.assetId, { startTick: 0 });
+        }
+        window.parent.postMessage(
+          {
+            type: "FRAMECRAFT_IMPORT_RESULT",
+            projectId: data.projectId,
+            success: result.success,
+            message: result.message,
+          },
+          window.location.origin,
+        );
+      })();
+    };
+
+    window.addEventListener("message", receiveProject);
+
+    if (window.parent !== window) {
+      window.parent.postMessage(
+        { type: "FRAMECRAFT_STUDIO_READY" },
+        window.location.origin,
+      );
+    }
+
+    return () => window.removeEventListener("message", receiveProject);
+  }, []);
 
   const handleDrop = (event: DragEvent<HTMLElement>) => {
     event.preventDefault();
@@ -146,6 +229,19 @@ export function App() {
     const target = primarySelection;
     if (!target) return setLocalNotice("Select a clip to split.");
     await runCommand(() => studioSession.splitClip(target.clip.id, playhead));
+  };
+
+  const adjustClipTrim = async () => {
+    const target = primarySelection;
+    if (!target) return setLocalNotice("Select a clip to trim.");
+    const frames = window.prompt("Trim end by (frames)", "1");
+    if (frames === null) return;
+    const n = Math.round(Number(frames));
+    if (!Number.isFinite(n) || n <= 0) return setLocalNotice("Enter a valid number of frames.");
+    const oneFrame = Math.round(TICKS_PER_SECOND / 30);
+    const currentEnd = clipEndTick(target.clip);
+    const targetTick = Math.max(target.clip.startTick + oneFrame, currentEnd - n * oneFrame);
+    await runCommand(() => studioSession.trimClip(target.clip.id, "end", targetTick));
   };
 
   const deleteSelected = async () => {
@@ -266,37 +362,31 @@ export function App() {
 
   useEffect(() => {
     return () => {
-      if (savedExport) URL.revokeObjectURL(savedExport.objectUrl);
+      if (savedExport) {
+        URL.revokeObjectURL(savedExport.objectUrl);
+        void savedExport.cleanup?.();
+      }
     };
   }, [savedExport]);
 
   const exportVideo = async () => {
     if (!project || !exportPlan?.success) return;
-    const file = await studioSession.resolveAssetFile(exportPlan.assetId);
-    if (!file) return setExportBlocker("Relink the source video before exporting.");
-    const totalSeconds = exportPlan.segments.reduce((sum, segment) => sum + (segment.sourceEnd - segment.sourceStart), 0);
+    const includeAudio = exportPlan.includeAudio;
+    const totalSeconds = exportPlan.durationSeconds;
     const controller = new AbortController();
     exportController.current = controller;
     setIsExporting(true);
     setExportBlocker(null);
     setSavedExport(null);
     setExportProgress({ completedSeconds: 0, totalSeconds, videoFrames: 0, audioSamples: 0, bytesWritten: 0 });
-    let sourceUrl: string | null = null;
-    let media: MediaSession | null = null;
     const startedAt = performance.now();
     try {
-      const [{ readNativeVideoMetadata, inspectMediaFile }, exporter] = await Promise.all([
-        import("../engine/media-session"),
-        import("../engine/export-video"),
-      ]);
-      sourceUrl = URL.createObjectURL(file);
-      media = await inspectMediaFile(file, sourceUrl, await readNativeVideoMetadata(sourceUrl));
-      const includeAudio = Boolean(media.audioTrack);
-      const support = await exporter.inspectExportSupport(media, includeAudio);
+      const exporter = await import("../engine/export-video");
+      const support = await exporter.inspectExportSupport(project, includeAudio);
       if (!support.canEncodeVideo) throw new Error(support.reason ?? "This browser cannot encode H.264 video.");
-      const result: ExportResult = await exporter.exportEditedVideo({
-        session: media,
-        segments: exportPlan.segments,
+      const result: ExportResult = await exporter.exportProjectVideo({
+        project,
+        resolveAssetFile: (assetId) => studioSession.resolveAssetFile(assetId),
         includeAudio,
         support,
         signal: controller.signal,
@@ -310,13 +400,37 @@ export function App() {
         elapsedSeconds: (performance.now() - startedAt) / 1000,
         savedWithPicker: result.savedWithPicker,
         downloadUrl: "",
+        cleanup: result.cleanup,
       });
-      result.cleanup?.();
+      if (window.parent !== window) {
+        window.parent.postMessage(
+          {
+            type: "FRAMECRAFT_EXPORT_RESULT",
+            projectId: project.projectId,
+            success: true,
+            message: `${result.fileName} rendered and validated (${result.expectedDuration.toFixed(1)} s).`,
+            fileName: result.fileName,
+            durationSeconds: result.expectedDuration,
+            bytesWritten: result.bytesWritten,
+          },
+          window.location.origin,
+        );
+      }
     } catch (error) {
-      setExportBlocker(controller.signal.aborted ? "Export cancelled." : error instanceof Error ? error.message : "Export failed.");
+      const message = controller.signal.aborted ? "Export cancelled." : error instanceof Error ? error.message : "Export failed.";
+      setExportBlocker(message);
+      if (window.parent !== window) {
+        window.parent.postMessage(
+          {
+            type: "FRAMECRAFT_EXPORT_RESULT",
+            projectId: project.projectId,
+            success: false,
+            message,
+          },
+          window.location.origin,
+        );
+      }
     } finally {
-      media?.input?.dispose();
-      if (sourceUrl) URL.revokeObjectURL(sourceUrl);
       exportController.current = null;
       setIsExporting(false);
       setExportProgress(null);
@@ -335,6 +449,7 @@ export function App() {
 
   return (
     <main
+      data-editor-mode={editorMode}
       className={`studio-shell${isDraggingFile ? " is-drop-target" : ""}`}
       onDragOver={(event) => {
         event.preventDefault();
@@ -344,33 +459,49 @@ export function App() {
       onDrop={handleDrop}
     >
       <header className="studio-header">
-        <div className="brand-lockup">
+        <button
+          type="button"
+          className="button button-subtle mobile-library-toggle"
+          aria-expanded={mobileLibraryOpen}
+          aria-controls="studio-library"
+          onClick={() => setMobileLibraryOpen((open) => !open)}
+        >
+          {mobileLibraryOpen ? "Close library" : "Library"}
+        </button>
+        <div className="brand-compact">
           <span className="brand-mark" aria-hidden="true">F</span>
           <div>
             <strong>FRAMECRAFT</strong>
             <span>STUDIO</span>
           </div>
         </div>
-        <div className="header-status" role="status" aria-live="polite">
-          <span className={`save-dot save-${save.status}`} aria-hidden="true" />
-          {save.status === "pending" ? "Saving…" : save.status === "error" ? "Save failed" : project ? "Saved locally" : "No project"}
-        </div>
-        <div className="header-actions">
-          <button type="button" className="button button-subtle" disabled={!canUndo} onClick={() => void runCommand(() => studioSession.undo())}>Undo</button>
-          <button type="button" className="button button-subtle" disabled={!canRedo} onClick={() => void runCommand(() => studioSession.redo())}>Redo</button>
+        <div className="header-actions-compact">
+          <button
+            type="button"
+            className="button button-subtle"
+            aria-pressed={showInspector}
+            aria-label={showInspector ? "Hide inspector" : "Show inspector"}
+            onClick={() => setShowInspector((open) => !open)}
+          >
+            {showInspector ? "✕ Inspector" : "☰ Inspector"}
+          </button>
           <button type="button" className="button button-gold" disabled={!exportReady || isExporting} onClick={() => void exportVideo()}>
-            Export video
+            Export
           </button>
         </div>
       </header>
 
       <div className="studio-body">
-        <aside className="rail" aria-label="Projects and media">
+        <aside id="studio-library" className={`rail${mobileLibraryOpen ? " is-mobile-open" : ""}`} aria-label="Projects and media">
+          <button type="button" className="rail-close" onClick={() => setMobileLibraryOpen(false)}>Close library</button>
           <ProjectPanel
             projects={projects}
             currentProjectId={project?.projectId ?? null}
             onCreate={(title) => void createProject(title)}
-            onOpen={(projectId) => void openProject(projectId)}
+            onOpen={(projectId) => {
+              setMobileLibraryOpen(false);
+              void openProject(projectId);
+            }}
           />
           <MediaBin
             assets={project?.assets ?? []}
@@ -383,12 +514,6 @@ export function App() {
         </aside>
 
         <section className="editor" aria-label="Video editor">
-          <nav className="breadcrumb" aria-label="Breadcrumb">
-            <span>Studio</span>
-            <span aria-hidden="true">/</span>
-            <strong>{project?.title ?? "No project open"}</strong>
-          </nav>
-
           {!project ? (
             <div className="empty-state">
               <p className="eyebrow">Start a local project</p>
@@ -398,72 +523,104 @@ export function App() {
               <p className="empty-hint">or drop media files anywhere on this page</p>
             </div>
           ) : (
-            <div className="editor-workbench">
-              <div className="editor-center">
-                <ProgramPreview frame={frame} previewUrl={previewUrl} isPlaying={isPlaying} hasClips={endTick > 0} />
+            <div className="editor-workspace">
+              {/* Large preview area */}
+              <div className="preview-zone">
+                <ProgramPreview
+                  frame={frame}
+                  previewUrl={previewUrl}
+                  isPlaying={isPlaying}
+                  hasClips={endTick > 0}
+                  canvasWidth={project?.canvas.width}
+                  canvasHeight={project?.canvas.height}
+                />
 
                 <div className="transport" role="group" aria-label="Playback">
                   <button type="button" className="button button-subtle transport-play" aria-pressed={isPlaying} onClick={togglePlayback}>
                     {isPlaying ? "Pause" : "Play"}
                   </button>
                   <span className="timecode" aria-live="off">{formatTimecode(playhead)} / {formatTimecode(endTick)}</span>
-                  <div className="editing-tools" role="toolbar" aria-label="Editing">
-                    <button type="button" className="text-button" onClick={() => void splitAtPlayhead()} disabled={!primarySelection}>Split (S)</button>
-                    <button type="button" className="text-button" onClick={() => void mergeSelected()} disabled={liveSelection.length < 2}>Merge (M)</button>
-                    <button type="button" className="text-button" onClick={() => void duplicateSelected()} disabled={liveSelection.length === 0}>Duplicate</button>
-                    <button type="button" className="text-button" onClick={() => void deleteSelected()} disabled={liveSelection.length === 0}>Delete</button>
-                  </div>
-                  <div className="view-tools">
-                    <button type="button" className="text-button" aria-pressed={snapEnabled} onClick={() => setSnapEnabled((value) => !value)}>Snap</button>
-                    <button type="button" className="text-button" aria-label="Zoom out" disabled={zoomIndex === 0} onClick={() => setZoomIndex((value) => clampZoomIndex(value - 1))}>−</button>
-                    <button type="button" className="text-button" aria-label="Zoom in" disabled={zoomIndex >= ZOOM_LEVELS_PX_PER_SECOND.length - 1} onClick={() => setZoomIndex((value) => clampZoomIndex(value + 1))}>+</button>
-                  </div>
                 </div>
-
-                <MultitrackTimeline
-                  project={project}
-                  playheadTick={playhead}
-                  pxPerSecond={pxPerSecond}
-                  selectedClipIds={liveSelection}
-                  snapEnabled={snapEnabled}
-                  assetNames={assetNames}
-                  onSelectClip={selectClip}
-                  onSeek={seekTo}
-                  onMoveClips={(clipIds, delta) => void runCommand(() => studioSession.moveClips(clipIds, delta))}
-                  onTrimClip={(clipId, edge, target) => void runCommand(() => studioSession.trimClip(clipId, edge, target))}
-                  onTrackFlag={(trackId: string, flag: TrackFlag, value: boolean) => void runCommand(() => studioSession.setTrackFlag(trackId, flag, value))}
-                  onMoveTrack={(trackId, direction) => void runCommand(() => studioSession.moveTrack(trackId, direction))}
-                />
-
-                {notice && <p className="notice-line" role="status">{notice}</p>}
               </div>
 
-              <aside className="inspector" aria-label="Inspector">
-                <ClipInspector
-                  selection={primarySelection}
-                  tracks={project.tracks}
-                  selectedCount={liveSelection.length}
-                  onMoveToTrack={(trackId) => primarySelection && void runCommand(() => studioSession.moveClips([primarySelection.clip.id], 0, trackId))}
-                  onReorder={(toIndex) => primarySelection && void runCommand(() => studioSession.reorderClip(primarySelection.clip.id, toIndex))}
-                />
-                <section className="inspector-section export-section" aria-labelledby="export-title">
-                  <div className="section-heading"><span id="export-title">Export</span></div>
-                  <ExportCard
+              {/* Multitrack timeline */}
+              <MultitrackTimeline
+                project={project}
+                playheadTick={playhead}
+                pxPerSecond={pxPerSecond}
+                selectedClipIds={liveSelection}
+                snapEnabled={snapEnabled}
+                assetNames={assetNames}
+                onSelectClip={selectClip}
+                onSeek={seekTo}
+                onMoveClips={(clipIds, delta) => void runCommand(() => studioSession.moveClips(clipIds, delta))}
+                onTrimClip={(clipId, edge, target) => void runCommand(() => studioSession.trimClip(clipId, edge, target))}
+                onTrackFlag={(trackId: string, flag: TrackFlag, value: boolean) => void runCommand(() => studioSession.setTrackFlag(trackId, flag, value))}
+                onMoveTrack={(trackId, direction) => void runCommand(() => studioSession.moveTrack(trackId, direction))}
+              />
+
+              {notice && <p className="notice-line" role="status">{notice}</p>}
+            </div>
+          )}
+
+          {/* Bottom contextual editing toolbar */}
+          <BottomEditingToolbar
+            selection={primarySelection ? { clip: primarySelection.clip, trackId: primarySelection.track.id } : null}
+            activePanel={editingPanel}
+            setActivePanel={setEditingPanel}
+            isPlaying={isPlaying}
+            togglePlayback={togglePlayback}
+            onSplit={splitAtPlayhead}
+            onTrim={adjustClipTrim}
+            onDuplicate={duplicateSelected}
+            onDelete={deleteSelected}
+            onExport={exportVideo}
+            exportReady={exportReady}
+            isExporting={isExporting}
+          />
+
+          {/* Contextual editing panel: slide-up overlay for speed, volume, opacity, transform */}
+          {editingPanel && primarySelection && (
+            <ContextualPanels
+              selection={{ clip: primarySelection.clip, trackId: primarySelection.track.id }}
+              activePanel={editingPanel}
+              onSetSpeed={(clipId, speed) => void runCommand(() => studioSession.setClipSpeed(clipId, speed))}
+              onSetGain={(clipId, gain) => void runCommand(() => studioSession.setClipAudio(clipId, gain))}
+              onSetTransform={(clipId, transform) => void runCommand(() => studioSession.setClipTransform(clipId, transform))}
+              onClose={() => setEditingPanel(null)}
+            />
+          )}
+        </section>
+
+        {/* Inspector: bottom sheet overlay, closed by default on phones */}
+        {project && showInspector && (
+          <aside className="inspector inspector-bottom-sheet" aria-label="Inspector">
+            <button type="button" className="inspector-sheet-close" onClick={() => setShowInspector(false)}>✕ Close inspector</button>
+            <ClipInspector
+              selection={primarySelection}
+              tracks={project.tracks}
+              selectedCount={liveSelection.length}
+              onMoveToTrack={(trackId) => primarySelection && void runCommand(() => studioSession.moveClips([primarySelection.clip.id], 0, trackId))}
+              onReorder={(toIndex) => primarySelection && void runCommand(() => studioSession.reorderClip(primarySelection.clip.id, toIndex))}
+              onSetSpeed={(clipId, speed) => primarySelection && void runCommand(() => studioSession.setClipSpeed(clipId, speed))}
+              onSetTransform={(clipId, transform) => primarySelection && void runCommand(() => studioSession.setClipTransform(clipId, transform))}
+            />
+            <section className="inspector-section export-section" aria-labelledby="export-title">
+              <div className="section-heading"><span id="export-title">Export</span></div>
+              <ExportCard
                             blockedReason={exportBlocker ?? (exportPlan && !exportPlan.success ? exportPlan.message : null)}
                     isExporting={isExporting}
                     progress={exportProgress}
                     saved={savedExport}
                     onCancel={() => exportController.current?.abort()}
                     onDownload={downloadExport}
-                  />
-                </section>
-                <RuntimeChecks capabilities={capabilities} storageHealth={storageHealth} h264Status={isExporting ? "Rendering" : "Checked on export"} />
-                <SessionDiagnostics memory={memory} longTaskCount={longTaskCount} />
-                <ActivityPanel events={activity} />
-              </aside>
-            </div>
-          )}
-        </section>
+              />
+            </section>
+            <RuntimeChecks capabilities={capabilities} storageHealth={storageHealth} h264Status={isExporting ? "Rendering" : "Checked on export"} />
+            <SessionDiagnostics memory={memory} longTaskCount={longTaskCount} />
+            <ActivityPanel events={activity} />
+          </aside>
+        )}
       </div>
 
       <RelinkDialog
@@ -477,7 +634,9 @@ export function App() {
       />
 
       <footer className="studio-footer">
-        <span>FRAMECRAFT STUDIO · PHASE 3 MULTITRACK</span>
+        <span>
+          FRAMECRAFT STUDIO · {editorMode === "professional" ? "PROFESSIONAL MODE" : "FAMILY MODE"} · SHARED ENGINE
+        </span>
         <span>Not certified for Android devices</span>
       </footer>
     </main>

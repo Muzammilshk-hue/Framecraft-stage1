@@ -1,23 +1,32 @@
 import {
   ALL_FORMATS,
-  AudioSampleSink,
-  AudioSampleSource,
+  AudioBufferSource,
   BlobSource,
+  CanvasSource,
   Input,
   Mp4OutputFormat,
   Output,
   StreamTarget,
   VideoSampleSink,
-  VideoSampleSource,
   canEncodeAudio,
   canEncodeVideo,
   type StreamTargetChunk,
 } from "mediabunny";
-import type { TimelineSegment } from "../contracts/studio-project";
-import { createExportPlan, getSequenceDuration } from "../features/timeline/timeline-operations";
-import { MAX_SOURCE_CACHE_BYTES, type MediaSession } from "./media-session";
+import type { ExportSettings, StudioProjectContract } from "../contracts/studio-project";
+import { planProjectExport } from "../core/export-adapter";
+import { audioLayers, TICKS_PER_SECOND } from "../core/timeline-queries";
+import { mixProjectAudio } from "./mix-audio";
+import { MAX_SOURCE_CACHE_BYTES } from "./media-session";
+import {
+  ProjectVideoCompositor,
+  disposeExportAsset,
+  openExportAsset,
+  type ExportAsset,
+  type ResolveAssetFile,
+} from "./timeline-renderer";
 
 const MAX_OUTPUT_EDGE = 1280;
+const MAX_OUTPUT_EDGE_1080P = 1920;
 const OUTPUT_CHUNK_BYTES = 1024 * 1024;
 const AUDIO_BITRATE = 128_000;
 
@@ -62,26 +71,45 @@ export type ExportSupport = {
   canEncodeAudio: boolean;
   outputWidth: number;
   outputHeight: number;
+  frameRate: number;
+  durationSeconds: number;
   reason: string | null;
 };
 
-export function getOutputDimensions(width: number, height: number): { width: number; height: number } {
-  const scale = Math.min(1, MAX_OUTPUT_EDGE / Math.max(width, height));
+export function getOutputDimensions(
+  width: number,
+  height: number,
+  resolution: ExportSettings["resolution"] = "720p",
+): { width: number; height: number } {
+  const maxEdge = resolution === "1080p" ? MAX_OUTPUT_EDGE_1080P : MAX_OUTPUT_EDGE;
+  const scale = Math.min(1, maxEdge / Math.max(width, height));
   const even = (value: number) => Math.max(2, Math.floor((value * scale) / 2) * 2);
   return { width: even(width), height: even(height) };
 }
 
+/** Checks the project-wide output profile before any source files are rendered. */
 export async function inspectExportSupport(
-  session: MediaSession,
-  includeAudio: boolean,
+  project: StudioProjectContract,
+  includeAudio = project.exportDefaults.includeAudio,
 ): Promise<ExportSupport> {
-  const dimensions = getOutputDimensions(session.metadata.width, session.metadata.height);
+  const plan = planProjectExport(project);
+  const dimensions = getOutputDimensions(
+    project.canvas.width,
+    project.canvas.height,
+    project.exportDefaults.resolution,
+  );
   const outputDimensions = { outputWidth: dimensions.width, outputHeight: dimensions.height };
-  if (!session.videoTrack || !session.input) {
-    return { ...outputDimensions, canEncodeVideo: false, canEncodeAudio: false, reason: session.engineError ?? "Media engine unavailable." };
-  }
-  if (!session.canDecodeVideo) {
-    return { ...outputDimensions, canEncodeVideo: false, canEncodeAudio: false, reason: "The source video decoder is unavailable." };
+  const frameRate = project.exportDefaults.frameRate;
+  const durationSeconds = plan.success ? plan.durationSeconds : 0;
+  if (!plan.success) {
+    return {
+      ...outputDimensions,
+      frameRate,
+      durationSeconds,
+      canEncodeVideo: false,
+      canEncodeAudio: false,
+      reason: plan.message,
+    };
   }
 
   const canEncodeVideoTrack = await canEncodeVideo("avc", {
@@ -89,9 +117,8 @@ export async function inspectExportSupport(
     height: dimensions.height,
     bitrate: Math.min(10_000_000, Math.max(1_500_000, dimensions.width * dimensions.height * 2.5)),
   });
-  const canEncodeAudioTrack = !session.audioTrack || (
-    session.canDecodeAudio && await canEncodeAudio("aac", { bitrate: AUDIO_BITRATE })
-  );
+  const audioPlanned = includeAudio && audioLayers(project).length > 0;
+  const canEncodeAudioTrack = !audioPlanned || await canEncodeAudio("aac", { bitrate: AUDIO_BITRATE });
   const destinationAvailable = typeof (window as SavePickerWindow).showSaveFilePicker === "function" ||
     typeof (navigator.storage as ExtendedStorageManager | undefined)?.getDirectory === "function";
 
@@ -99,10 +126,12 @@ export async function inspectExportSupport(
   if (!window.isSecureContext) reason = "A secure browser context is required for a streamed file destination.";
   else if (!destinationAvailable) reason = "This browser has no supported streamed file destination.";
   else if (!canEncodeVideoTrack) reason = "H.264 video encoding is unavailable for this output size.";
-  else if (includeAudio && session.audioTrack && !canEncodeAudioTrack) reason = "The source audio cannot be decoded and re-encoded as AAC on this browser.";
+  else if (audioPlanned && !canEncodeAudioTrack) reason = "The timeline audio cannot be re-encoded as AAC on this browser.";
 
   return {
     ...outputDimensions,
+    frameRate,
+    durationSeconds,
     canEncodeVideo: canEncodeVideoTrack,
     canEncodeAudio: canEncodeAudioTrack,
     reason,
@@ -154,7 +183,37 @@ function throwIfAborted(signal: AbortSignal): void {
   if (signal.aborted) throw new DOMException("Export cancelled.", "AbortError");
 }
 
-async function validateExport(file: File, expectedDuration: number, expectAudio: boolean): Promise<void> {
+/** Finalizes and validates an export without allowing cancellation to be reported as success. */
+export async function finalizeAndValidateExport(options: {
+  signal: AbortSignal;
+  finalize: () => Promise<void>;
+  getFile: () => Promise<File>;
+  validate: (file: File) => Promise<void>;
+}): Promise<File> {
+  const { signal, finalize, getFile, validate } = options;
+  try {
+    await finalize();
+  } catch (error) {
+    throwIfAborted(signal);
+    throw error;
+  }
+  throwIfAborted(signal);
+
+  const file = await getFile();
+  if (file.size === 0) throw new Error("The export completed without producing a file.");
+  throwIfAborted(signal);
+
+  try {
+    await validate(file);
+  } catch (error) {
+    throwIfAborted(signal);
+    throw error;
+  }
+  throwIfAborted(signal);
+  return file;
+}
+
+async function validateExport(file: File, expectedDuration: number, expectAudio: boolean, frameRate: number): Promise<void> {
   const input = new Input({
     formats: ALL_FORMATS,
     source: new BlobSource(file, { maxCacheSize: MAX_SOURCE_CACHE_BYTES }),
@@ -169,7 +228,10 @@ async function validateExport(file: File, expectedDuration: number, expectAudio:
 
     const actualDuration = await input.getDurationFromMetadata([videoTrack]);
     if (actualDuration !== null) {
-      const tolerance = Math.max(0.25, expectedDuration * 0.02);
+      // Allow up to one frame of drift plus a small percentage for container
+      // rounding, but reject anything that indicates a real sync problem.
+      const oneFrame = 1 / frameRate;
+      const tolerance = Math.max(oneFrame * 1.5, expectedDuration * 0.02);
       if (Math.abs(actualDuration - expectedDuration) > tolerance) {
         throw new Error(`Export duration mismatch (${actualDuration.toFixed(2)}s versus ${expectedDuration.toFixed(2)}s expected).`);
       }
@@ -194,35 +256,65 @@ async function validateExport(file: File, expectedDuration: number, expectAudio:
   }
 }
 
-export async function exportEditedVideo(options: {
-  session: MediaSession;
-  segments: TimelineSegment[];
+async function collectVisualAssets(
+  project: StudioProjectContract,
+  resolveAssetFile: ResolveAssetFile,
+): Promise<{ assets: Map<string, ExportAsset>; opened: ExportAsset[] }> {
+  const assetIds = new Set(
+    project.tracks
+      .filter((track) => track.kind !== "audio" && !track.muted)
+      .flatMap((track) => track.clips.map((clip) => clip.assetId)),
+  );
+  const assets = new Map<string, ExportAsset>();
+  const opened: ExportAsset[] = [];
+  try {
+    for (const assetId of assetIds) {
+      const asset = project.assets.find(({ id }) => id === assetId);
+      if (!asset) throw new Error(`A timeline clip references missing media (${assetId}).`);
+      const file = await resolveAssetFile(assetId);
+      if (!file) throw new Error(`The media source "${asset.name}" is missing. Relink it before exporting.`);
+      const openedAsset = await openExportAsset(asset, file);
+      if (openedAsset.error) throw new Error(`${asset.name}: ${openedAsset.error}`);
+      opened.push(openedAsset);
+      assets.set(assetId, openedAsset);
+    }
+    return { assets, opened };
+  } catch (error) {
+    for (const asset of opened) disposeExportAsset(asset);
+    throw error;
+  }
+}
+
+/**
+ * Renders the complete project timeline to one MP4: sequential and overlapping
+ * video clips are composited, speed/trim/transform/transition settings are
+ * applied, and all audible clips are mixed into the AAC track with timeline timing.
+ */
+export async function exportProjectVideo(options: {
+  project: StudioProjectContract;
+  resolveAssetFile: ResolveAssetFile;
   includeAudio: boolean;
   support: ExportSupport;
   signal: AbortSignal;
   onProgress: (progress: ExportProgress) => void;
 }): Promise<ExportResult> {
-  const { session, segments, includeAudio, support, signal, onProgress } = options;
-  if (!session.input || !session.videoTrack || !session.canDecodeVideo) {
-    throw new Error(session.engineError ?? "The source video is not available to the export engine.");
-  }
-  if (segments.length === 0) throw new Error("Add at least one valid segment before exporting.");
-
-  const plan = createExportPlan(segments);
-  const totalSeconds = getSequenceDuration(segments);
-  if (totalSeconds <= 0) throw new Error("The edited sequence has no exportable duration.");
-
+  const { project, resolveAssetFile, includeAudio, support, signal, onProgress } = options;
+  const plan = planProjectExport(project);
+  if (!plan.success) throw new Error(plan.message);
   if (support.reason) throw new Error(support.reason);
-  if (includeAudio && session.audioTrack && !support.canEncodeAudio) {
-    throw new Error("Audio encoding is unavailable. Disable source audio only if a silent export is acceptable.");
+  if (!support.canEncodeVideo) throw new Error("H.264 video encoding is unavailable for this output size.");
+  if (includeAudio && plan.hasAudio && !support.canEncodeAudio) {
+    throw new Error("Audio encoding is unavailable. Disable timeline audio only if a silent export is acceptable.");
   }
 
-  const destination = await createOutputDestination();
+  let destination: OutputDestination | null = null;
   let output: Output | null = null;
-  let videoSource: VideoSampleSource | null = null;
-  let audioSource: AudioSampleSource | null = null;
+  let videoSource: CanvasSource | null = null;
+  let audioSource: AudioBufferSource | null = null;
+  let compositor: ProjectVideoCompositor | null = null;
+  let openedAssets: ExportAsset[] = [];
+  let succeeded = false;
   let videoFrames = 0;
-  let audioSamples = 0;
   let bytesWritten = 0;
   let completedSeconds = 0;
   let lastProgressAt = 0;
@@ -231,11 +323,27 @@ export async function exportEditedVideo(options: {
     const now = performance.now();
     if (!force && now - lastProgressAt < 180) return;
     lastProgressAt = now;
-    onProgress({ completedSeconds, totalSeconds, videoFrames, audioSamples, bytesWritten });
+    onProgress({
+      completedSeconds,
+      totalSeconds: plan.durationSeconds,
+      videoFrames,
+      audioSamples: 0,
+      bytesWritten,
+    });
   };
 
   try {
     throwIfAborted(signal);
+    reportProgress(true);
+    const mixedAudio = includeAudio && plan.hasAudio
+      ? await mixProjectAudio({ project, resolveAssetFile, signal })
+      : null;
+    throwIfAborted(signal);
+
+    const collected = await collectVisualAssets(project, resolveAssetFile);
+    openedAssets = collected.opened;
+    compositor = new ProjectVideoCompositor(project, support.outputWidth, support.outputHeight, collected.assets);
+    destination = await createOutputDestination();
     const target = new StreamTarget(
       destination.writable as unknown as WritableStream<StreamTargetChunk>,
       { chunked: true, chunkSize: OUTPUT_CHUNK_BYTES },
@@ -247,114 +355,55 @@ export async function exportEditedVideo(options: {
 
     output = new Output({ format: new Mp4OutputFormat({ fastStart: "fragmented" }), target });
     const videoBitrate = Math.min(10_000_000, Math.max(1_500_000, support.outputWidth * support.outputHeight * 2.5));
-    videoSource = new VideoSampleSource({
+    videoSource = new CanvasSource(compositor.getCanvas(), {
       codec: "avc",
       bitrate: videoBitrate,
       keyFrameInterval: 2,
       latencyMode: "quality",
-      transform: {
-        width: support.outputWidth,
-        height: support.outputHeight,
-        fit: "contain",
-        force: true,
-      },
     });
     output.addVideoTrack(videoSource);
-
-    const useAudio = includeAudio && Boolean(session.audioTrack);
-    if (useAudio && session.audioTrack) {
-      audioSource = new AudioSampleSource({ codec: "aac", bitrate: AUDIO_BITRATE });
+    if (mixedAudio) {
+      audioSource = new AudioBufferSource({ codec: "aac", bitrate: AUDIO_BITRATE }, { startTimestamp: 0 });
       output.addAudioTrack(audioSource);
     }
 
     await output.start();
-    const videoSink = new VideoSampleSink(session.videoTrack);
-    const audioSink = useAudio && session.audioTrack ? new AudioSampleSink(session.audioTrack) : null;
-
-    for (const segment of plan) {
+    const frameRate = support.frameRate;
+    const totalFrames = Math.max(1, Math.ceil(plan.durationSeconds * frameRate));
+    for (let frameIndex = 0; frameIndex < totalFrames; frameIndex += 1) {
       throwIfAborted(signal);
-      const videoIterator = videoSink.samples(segment.sourceStart, segment.sourceEnd);
-      const audioIterator = audioSink?.samples(segment.sourceStart, segment.sourceEnd) ?? null;
-      let nextVideo = await videoIterator.next();
-      let nextAudio = audioIterator ? await audioIterator.next() : null;
-
-      try {
-        while (!nextVideo.done || (nextAudio !== null && !nextAudio.done)) {
-          throwIfAborted(signal);
-          const videoSample = nextVideo.done ? null : nextVideo.value;
-          const audioSample = nextAudio === null || nextAudio.done ? null : nextAudio.value;
-          const writeVideo = videoSample !== null && (
-            audioSample === null || videoSample.timestamp <= audioSample.timestamp
-          );
-
-          if (writeVideo && videoSample) {
-            const sample = videoSample;
-            try {
-              const clippedStart = Math.max(sample.timestamp, segment.sourceStart);
-              const clippedEnd = Math.min(sample.timestamp + sample.duration, segment.sourceEnd);
-              if (clippedEnd > clippedStart) {
-                sample.setTimestamp(segment.sequenceStart + clippedStart - segment.sourceStart);
-                sample.setDuration(clippedEnd - clippedStart);
-                await videoSource.add(sample);
-                videoFrames += 1;
-                completedSeconds = Math.max(completedSeconds, segment.sequenceStart + clippedEnd - segment.sourceStart);
-                reportProgress();
-              }
-            } finally {
-              sample.close();
-            }
-            nextVideo = await videoIterator.next();
-          } else if (audioSample && audioSource) {
-            const sample = audioSample;
-            try {
-              const clippedStart = Math.max(sample.timestamp, segment.sourceStart);
-              const clippedEnd = Math.min(sample.timestamp + sample.duration, segment.sourceEnd);
-              const startFrame = Math.max(0, Math.ceil((clippedStart - sample.timestamp) * sample.sampleRate));
-              const endFrame = Math.min(sample.numberOfFrames, Math.floor((clippedEnd - sample.timestamp) * sample.sampleRate));
-              if (endFrame > startFrame) {
-                const trimmedSample = sample.trim(startFrame, endFrame);
-                try {
-                  const actualStart = sample.timestamp + startFrame / sample.sampleRate;
-                  trimmedSample.setTimestamp(segment.sequenceStart + actualStart - segment.sourceStart);
-                  await audioSource.add(trimmedSample);
-                  audioSamples += 1;
-                  completedSeconds = Math.max(completedSeconds, segment.sequenceStart + clippedEnd - segment.sourceStart);
-                  reportProgress();
-                } finally {
-                  trimmedSample.close();
-                }
-              }
-            } finally {
-              sample.close();
-            }
-            nextAudio = await audioIterator!.next();
-          } else {
-            break;
-          }
-        }
-      } finally {
-        await videoIterator.return(undefined);
-        if (audioIterator) await audioIterator.return(undefined);
-      }
-      completedSeconds = segment.sequenceEnd;
-      reportProgress(true);
+      const timestamp = frameIndex / frameRate;
+      const tick = Math.round(timestamp * TICKS_PER_SECOND);
+      await compositor.renderFrame(tick);
+      const requestedDuration = Math.min(1 / frameRate, plan.durationSeconds - timestamp);
+      const duration = Math.max(1 / 1000, requestedDuration);
+      await videoSource.add(timestamp, duration);
+      videoFrames += 1;
+      completedSeconds = Math.min(plan.durationSeconds, timestamp + duration);
+      reportProgress();
     }
 
     videoSource.close();
-    audioSource?.close();
+    if (mixedAudio && audioSource) {
+      await audioSource.add(mixedAudio);
+      audioSource.close();
+    }
     throwIfAborted(signal);
-    await output.finalize();
-    const file = await destination.getFile();
-    if (file.size === 0) throw new Error("The export completed without producing a file.");
-    await validateExport(file, totalSeconds, includeAudio && Boolean(session.audioTrack));
-
+    const file = await finalizeAndValidateExport({
+      signal,
+      finalize: () => output!.finalize(),
+      getFile: destination.getFile,
+      validate: (candidate) =>
+        validateExport(candidate, plan.durationSeconds, Boolean(mixedAudio), support.frameRate),
+    });
+    succeeded = true;
     reportProgress(true);
     return {
       file,
       fileName: destination.fileName,
       savedWithPicker: destination.savedWithPicker,
       bytesWritten,
-      expectedDuration: totalSeconds,
+      expectedDuration: plan.durationSeconds,
       cleanup: destination.cleanup,
     };
   } catch (error) {
@@ -365,12 +414,25 @@ export async function exportEditedVideo(options: {
         // Preserve the original encoder or writer error.
       }
     }
-    try {
-      await destination.writable.abort();
-    } catch {
-      // The output target may already have closed the file stream.
+    if (destination) {
+      try {
+        await destination.writable.abort();
+      } catch {
+        // The output target may already have closed the file stream.
+      }
+      try {
+        await destination.cleanup();
+      } catch {
+        // Preserve the original encoder, cancellation, or validation error.
+      }
     }
-    await destination.cleanup();
     throw error;
+  } finally {
+    compositor?.dispose();
+    for (const asset of openedAssets) disposeExportAsset(asset);
+    if (!succeeded) {
+      videoSource?.close();
+      audioSource?.close();
+    }
   }
 }

@@ -2,31 +2,31 @@
 
 :root {
   font-family: "Manrope", "Avenir Next", Avenir, sans-serif;
-  color: #e7eee9;
-  background: #0b1813;
+  color: #f1eee5;
+  background: #03271e;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  --green-950: #0b1813;
-  --green-900: #10251d;
-  --green-850: #142d23;
-  --green-800: #19382b;
-  --green-700: #24533d;
-  --green-500: #4e8061;
-  --gold-500: #c7a25c;
-  --gold-400: #ddbd78;
-  --gold-300: #f0dca6;
-  --metallic-gold: linear-gradient(135deg, #f2dfab 0%, #c8a45f 43%, #967543 100%);
-  --ink-muted: #9aa99e;
-  --line: rgba(215, 226, 217, 0.1);
-  --panel: rgba(21, 40, 31, 0.78);
+  --green-950: #03271e;
+  --green-900: #04382b;
+  --green-850: #054233;
+  --green-800: #065f46;
+  --green-700: #0b7155;
+  --green-500: #3b9b7d;
+  --gold-500: #c5a46d;
+  --gold-400: #d8be8b;
+  --gold-300: #ecdbb4;
+  --metallic-gold: linear-gradient(135deg, #f4e7c4 0%, #c5a46d 46%, #9a7b48 100%);
+  --ink-muted: #9fb5a9;
+  --line: rgba(197, 164, 109, 0.16);
+  --panel: rgba(4, 56, 43, 0.78);
   --mono: "DM Mono", "SFMono-Regular", Consolas, monospace;
 }
 
 * { box-sizing: border-box; }
 html { min-width: 320px; min-height: 100%; background: var(--green-950); }
-body { min-width: 320px; min-height: 100vh; margin: 0; background: radial-gradient(ellipse at 50% -25%, rgba(57, 93, 67, 0.2), transparent 54%), var(--green-950); }
+body { min-width: 320px; min-height: 100vh; margin: 0; background: radial-gradient(ellipse at 50% -25%, rgba(197, 164, 109, 0.12), transparent 54%), var(--green-950); }
 button, input { font: inherit; }
 button { color: inherit; }
 button:focus-visible, input:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 3px; }

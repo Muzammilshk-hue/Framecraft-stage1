@@ -52,6 +52,9 @@ export type CanvasSettings = {
   aspectPreset: AspectPreset;
   fit: "contain" | "cover";
   background: string;
+  /** Project duration in ticks. When set, bounds the timeline ruler and export
+   *  duration. Defaults to timelineEndTick when absent. */
+  durationTicks?: ProjectTick;
 };
 
 export type TransformSettings = {
