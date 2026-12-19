@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useMemo } from "react";
 import FrameAI from "./components/FrameAI";
 import StudioEditor from "./components/StudioEditor";
+import Generator2D from "./components/Generator2D";
 import { PhotoEngine } from "./photo/features/PhotoEngine";
 import {
   Aperture,
@@ -40,7 +41,7 @@ import {
   PROFESSIONAL_QUESTIONS,
 } from "./professionalBriefing.js";
 
-const UPI_INTENT_URL = ""; // PLACEHOLDER for GPay/PhonePe UPI Intent integration in next phase
+const UPI_INTENT_URL = "";
 const POLL_OPTIONS = [
   "Automatic AI Captions & Template Store",
   "Improved Family Mode with Creator Ecosystem",
@@ -74,13 +75,13 @@ const COMPARISON_ROWS = [
 function FounderAvatar({ isFounder, assignedSpot }) {
   return (
     <div className="relative">
-      <div className="flex size-11 items-center justify-center rounded-full border-2 border-[#047857] bg-white text-[#047857]">
+      <div className="flex size-11 items-center justify-center rounded-full border-2 border-[#3A3F8C] bg-white text-[#1725FF]">
         <CircleUserRound size={23} strokeWidth={1.7} />
       </div>
       {isFounder && (
         <span
           aria-label={assignedSpot ? `Assigned spot ${assignedSpot}` : "Early Founder badge"}
-          className="absolute -bottom-1 -left-1 flex size-5 items-center justify-center rounded-full border-2 border-white bg-[#D4AF37] text-[9px] font-black text-[#4a3900] shadow-sm"
+          className="absolute -bottom-1 -left-1 flex size-5 items-center justify-center rounded-full border-2 border-white bg-[#1725FF] text-[9px] font-black text-white shadow-sm"
         >
           {assignedSpot ? assignedSpot : <Star size={10} fill="currentColor" />}
         </span>
@@ -103,50 +104,50 @@ function ClaimConfirmation({
       aria-modal="true"
       aria-labelledby="claim-confirmation-title"
     >
-      <div className="relative w-full max-w-sm rounded-2xl border border-gray-100 bg-white p-6 text-center shadow-2xl">
+      <div className="relative w-full max-w-sm rounded-2xl border border-[#3A3F8C] bg-[#1A1B4B] p-6 text-center shadow-2xl">
         <button
           type="button"
           onClick={onClose}
           aria-label="Close confirmation"
-          className="absolute right-3 top-3 rounded-full p-1 text-gray-400 hover:bg-gray-50 hover:text-gray-600"
+          className="absolute right-3 top-3 rounded-full p-1 text-gray-400 hover:bg-white/10 hover:text-white"
         >
           <X size={17} strokeWidth={1.5} />
         </button>
-        <p className="text-xs font-bold uppercase tracking-[.18em] text-[#047857]">
+        <p className="text-xs font-bold uppercase tracking-[.18em] text-[#1725FF]">
           You&apos;re one step away!
         </p>
         <h2
           id="claim-confirmation-title"
-          className="mt-3 text-lg font-black text-gray-900"
+          className="mt-3 text-lg font-black text-white"
         >
           Your next phase starts here.
         </h2>
-        <p className="mt-3 text-sm leading-6 text-gray-600">
+        <p className="mt-3 text-sm leading-6 text-gray-300">
           Join the first generation of FrameCraft creators and be part of what
           we&apos;re building.
         </p>
-        <p className="mt-3 text-sm leading-6 text-gray-600">
+        <p className="mt-3 text-sm leading-6 text-gray-300">
           Early founders keep their ₹30 price forever. Even as FrameCraft
           introduces better features and higher-priced future plans, your founder
           price will never increase.
         </p>
-        <p className="mt-4 text-[10px] font-bold uppercase tracking-wider text-gray-400">
+        <p className="mt-4 text-[10px] font-bold uppercase tracking-wider text-gray-500">
           Next available spot — not reserved
         </p>
-        <div className="mx-auto mt-2 flex size-20 items-center justify-center rounded-full border-2 border-[#D4AF37] bg-[#D4AF37]/10 text-2xl font-black text-[#8a6d0b]">
+        <div className="mx-auto mt-2 flex size-20 items-center justify-center rounded-full border-2 border-[#1725FF] bg-[#1725FF]/10 text-2xl font-black text-[#1725FF]">
           #{spotNumber}
         </div>
         <button
           type="button"
           onClick={onKnowMore}
-          className="mt-4 rounded-2xl border border-[#047857] px-5 py-3 text-sm font-bold text-[#047857] hover:bg-emerald-50"
+          className="mt-4 rounded-2xl border border-[#1725FF] px-5 py-3 text-sm font-bold text-[#1725FF] hover:bg-[#1725FF]/10"
         >
           Know More
         </button>
         <button
           type="button"
           onClick={onConfirm}
-          className="mt-4 flex w-full items-center justify-center rounded-2xl bg-[#047857] py-3.5 text-sm font-bold text-white shadow-lg hover:bg-[#2d5a43]"
+          className="mt-4 flex w-full items-center justify-center rounded-2xl bg-[#1725FF] py-3.5 text-sm font-bold text-white shadow-lg hover:bg-[#2532FF]"
         >
           {trial ? "START FREE TRIAL" : "Secure My Spot — ₹30"}
         </button>
@@ -154,6 +155,7 @@ function ClaimConfirmation({
     </div>
   );
 }
+
 function SeatLimitInfoModal({ onClose }) {
   return (
     <div
@@ -162,21 +164,21 @@ function SeatLimitInfoModal({ onClose }) {
       aria-modal="true"
       aria-labelledby="seat-limit-info-title"
     >
-      <div className="max-h-[85vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl sm:p-6">
+      <div className="max-h-[85vh] w-full max-w-md overflow-y-auto rounded-2xl bg-[#1A1B4B] p-5 shadow-2xl sm:p-6">
         <div className="flex items-start justify-between gap-4">
-          <h2 id="seat-limit-info-title" className="text-lg font-black text-gray-900">
+          <h2 id="seat-limit-info-title" className="text-lg font-black text-white">
             How the 5,000 Seat Limit Works:
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close seat limit information"
-            className="shrink-0 rounded-full p-2 text-gray-500 hover:bg-gray-100"
+            className="shrink-0 rounded-full p-2 text-gray-500 hover:bg-white/10 hover:text-white"
           >
             <X size={18} />
           </button>
         </div>
-        <ul className="mt-4 list-disc space-y-3 pl-5 text-sm leading-6 text-gray-700">
+        <ul className="mt-4 list-disc space-y-3 pl-5 text-sm leading-6 text-gray-300">
           <li>
             <strong>Substituted Status:</strong> Once all 5,000 seats are filled,
             new subscribers will be classified as &apos;Substituted&apos; and will
@@ -203,13 +205,14 @@ function ActionButton({ icon: Icon, label, onClick }) {
     <button
       type="button"
       onClick={onClick}
-      className="gold-action-tile flex min-h-20 flex-col items-center justify-center gap-2 rounded-2xl border border-gray-100 bg-[#FDFBF7] px-2 py-3 text-xs font-bold text-[#047857] shadow-sm transition hover:border-[#047857]/30 hover:bg-emerald-50 active:scale-[.98]"
+      className="surface-panel flex min-h-20 flex-col items-center justify-center gap-2 rounded-2xl p-2 text-xs font-bold text-white shadow-sm transition hover:border-[#1725FF] hover:bg-[#1A1B4B]/80 active:scale-[.98]"
     >
       <Icon size={21} strokeWidth={1.8} />
       {label}
     </button>
   );
 }
+
 function Modal({ onClose, onClaim, onStartTrial, claimedSlots, totalSlots, trial = false }) {
   return (
     <div
@@ -218,15 +221,15 @@ function Modal({ onClose, onClaim, onStartTrial, claimedSlots, totalSlots, trial
       aria-modal="true"
       aria-labelledby="welcome-title"
     >
-      <div className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-t-[2rem] border border-gray-100 bg-white p-5 shadow-2xl sm:rounded-[2rem] sm:p-7">
+      <div className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-t-[2rem] border border-[#3A3F8C] bg-[#1A1B4B] p-5 shadow-2xl sm:rounded-[2rem] sm:p-7">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="mb-1 text-xs font-bold uppercase tracking-[.18em] text-[#047857]">
+            <p className="mb-1 text-xs font-bold uppercase tracking-[.18em] text-[#1725FF]">
               Stage 1 · Early access
             </p>
             <h2
               id="welcome-title"
-              className="text-2xl font-black text-gray-900"
+              className="text-2xl font-black text-white"
             >
               Welcome, Creator!
             </h2>
@@ -235,57 +238,57 @@ function Modal({ onClose, onClaim, onStartTrial, claimedSlots, totalSlots, trial
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="rounded-full p-2 text-gray-500 hover:bg-gray-100"
+            className="rounded-full p-2 text-gray-500 hover:bg-white/10 hover:text-white"
           >
             <X size={20} />
           </button>
         </div>
-        <p className="mt-5 text-sm leading-6 text-gray-600">
+        <p className="mt-5 text-sm leading-6 text-gray-300">
           Welcome to FrameCraft—a video editor built with powerful creator
           features. We are currently in Stage 1, and full ecosystem features are
           actively being developed. Further advanced features will unlock after
           reaching 5,000 subscribers.
         </p>
-        <div className="mt-5 rounded-2xl border border-[#D4AF37]/40 bg-[#D4AF37]/10 p-4">
-          <h3 className="font-bold text-gray-900">Early Founder Advantage</h3>
-          <p className="mt-1 text-sm leading-6 text-gray-700">
+        <div className="mt-5 rounded-2xl border border-[#1725FF]/40 bg-[#1725FF]/10 p-4">
+          <h3 className="font-bold text-white">Early Founder Advantage</h3>
+          <p className="mt-1 text-sm leading-6 text-gray-300">
             Joining right now gives you a massive advantage. If you buy the ₹30
             Introductory Subscription, your price is locked at ₹30 forever.
             Later developed stages will be significantly more expensive for new
             users (e.g., ₹169), but early founders will never pay more.
           </p>
         </div>
-        <p className="mt-5 text-sm leading-6 text-gray-600">
-          <strong className="text-gray-900">Badge & Spot Counter:</strong> As an
+        <p className="mt-5 text-sm leading-6 text-gray-300">
+          <strong className="text-white">Badge & Spot Counter:</strong> As an
           Early Founder, you also earn a Unique Circular Founder Badge that you
           can set on your profile photo. Secure your seat now to become
           subscriber{" "}
-          <strong className="text-[#047857]">
+          <strong className="text-[#1725FF]">
             #{claimedSlots.toLocaleString()} / {totalSlots.toLocaleString()}
           </strong>
           !
         </p>
-        <div className="mt-5 overflow-hidden rounded-2xl border border-gray-200">
-          <div className="grid grid-cols-[1.15fr_1fr_1fr] bg-gray-50 px-3 py-3 text-[10px] font-bold uppercase tracking-wider text-gray-500">
+        <div className="mt-5 overflow-hidden rounded-2xl border border-[#3A3F8C]">
+          <div className="grid grid-cols-[1.15fr_1fr_1fr] bg-[#0A0A2C] px-3 py-3 text-[10px] font-bold uppercase tracking-wider text-gray-500">
             <span>Feature</span>
             <span>Freemium</span>
-            <span className="text-[#047857]">₹30 subscription</span>
+            <span className="text-[#1725FF]">₹30 subscription</span>
           </div>
           {COMPARISON_ROWS.map(([feature, free, paid]) => (
             <div
               key={feature}
-              className="grid grid-cols-[1.15fr_1fr_1fr] gap-2 border-t border-gray-200 px-3 py-3 text-[11px] leading-4"
+              className="grid grid-cols-[1.15fr_1fr_1fr] gap-2 border-t border-[#3A3F8C] px-3 py-3 text-[11px] leading-4"
             >
-              <span className="font-semibold text-gray-800">{feature}</span>
+              <span className="font-semibold text-white">{feature}</span>
               <span className="text-gray-500">{free}</span>
-              <span className="font-semibold text-[#047857]">{paid}</span>
+              <span className="font-semibold text-[#1725FF]">{paid}</span>
             </div>
           ))}
         </div>
         <button
           type="button"
           onClick={trial ? onStartTrial : onClaim}
-          className="mt-6 flex w-full items-center justify-center rounded-2xl bg-[#047857] py-3.5 text-sm font-bold text-white shadow-lg hover:bg-[#2d5a43]"
+          className="mt-6 flex w-full items-center justify-center rounded-2xl bg-[#1725FF] py-3.5 text-sm font-bold text-white shadow-lg hover:bg-[#2532FF]"
         >
           {trial ? "START FREE TRIAL" : "CLAIM MY SPOT — JUST ₹30 →"}
         </button>
@@ -310,7 +313,7 @@ function VideoPicker({ onSelected, onCancel, mode = "Family" }) {
     onSelected(file);
   };
   return (
-    <section className="mx-auto max-w-2xl rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-7">
+    <section className="mx-auto max-w-2xl surface-panel p-5 shadow-xl sm:p-7">
       <button
         type="button"
         onClick={onCancel}
@@ -318,11 +321,11 @@ function VideoPicker({ onSelected, onCancel, mode = "Family" }) {
       >
         <ArrowLeft size={17} /> Back
       </button>
-      <div className="flex size-14 items-center justify-center rounded-2xl bg-emerald-50 text-[#047857]">
+      <div className="flex size-14 items-center justify-center rounded-2xl bg-[#1725FF]/10 text-[#1725FF]">
         <Upload size={26} />
       </div>
-      <h2 className="mt-5 text-2xl font-black">Create a {mode} video</h2>
-      <p className="mt-2 text-sm leading-6 text-gray-500">
+      <h2 className="mt-5 text-2xl font-black text-white">Create a {mode} video</h2>
+      <p className="mt-2 text-sm leading-6 text-gray-400">
         Select one video from your device. Your file stays in this browser for
         the preview and is not uploaded.
       </p>
@@ -336,19 +339,19 @@ function VideoPicker({ onSelected, onCancel, mode = "Family" }) {
       <button
         type="button"
         onClick={() => inputRef.current?.click()}
-        className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#047857] py-3.5 text-sm font-bold text-white"
+        className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl accent-button py-3.5 text-sm font-bold"
       >
         <FileVideo size={18} /> Choose video
       </button>
       {error && (
         <p
           role="alert"
-          className="mt-4 rounded-xl bg-red-50 p-3 text-xs font-semibold text-red-700"
+          className="mt-4 rounded-xl bg-[#961212]/20 p-3 text-xs font-semibold text-red-400"
         >
           {error}
         </p>
       )}
-      <p className="mt-4 text-center text-xs text-gray-400">
+      <p className="mt-4 text-center text-xs text-gray-500">
         Supported by your browser: MP4, WebM, MOV and other video formats.
       </p>
     </section>
@@ -359,7 +362,7 @@ function VideoConfirmation({ file, onContinue, onCancel, mode = "Family", onPlan
   const source = URL.createObjectURL(file);
   useEffect(() => () => URL.revokeObjectURL(source), [source]);
   return (
-    <section className="mx-auto max-w-2xl rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-7">
+    <section className="mx-auto max-w-2xl surface-panel p-5 shadow-xl sm:p-7">
       <button
         type="button"
         onClick={onCancel}
@@ -367,7 +370,7 @@ function VideoConfirmation({ file, onContinue, onCancel, mode = "Family", onPlan
       >
         <ArrowLeft size={17} /> Choose another
       </button>
-      <div className="overflow-hidden rounded-2xl bg-gray-950">
+      <div className="overflow-hidden rounded-2xl bg-[#0A0A2C]">
         <video
           src={source}
           controls
@@ -376,13 +379,13 @@ function VideoConfirmation({ file, onContinue, onCancel, mode = "Family", onPlan
         />
       </div>
       <div className="mt-5 flex items-start gap-3">
-        <div className="mt-1 rounded-lg bg-emerald-50 p-2 text-[#047857]">
+        <div className="mt-1 rounded-lg bg-[#22C55E]/10 p-2 text-[#22C55E]">
           <Check size={16} />
         </div>
         <div className="min-w-0">
-          <h2 className="font-black">Ready to edit</h2>
-          <p className="mt-1 truncate text-sm text-gray-500">{file.name}</p>
-          <p className="mt-1 text-xs text-gray-400">
+          <h2 className="font-black text-white">Ready to edit</h2>
+          <p className="mt-1 truncate text-sm text-gray-400">{file.name}</p>
+          <p className="mt-1 text-xs text-gray-500">
             {(file.size / 1024 / 1024).toFixed(1)} MB · {mode} Mode project
           </p>
         </div>
@@ -390,7 +393,7 @@ function VideoConfirmation({ file, onContinue, onCancel, mode = "Family", onPlan
       <button
         type="button"
         onClick={() => onContinue(file)}
-        className="mt-6 w-full rounded-2xl bg-[#047857] py-3.5 text-sm font-bold text-white"
+        className="mt-6 w-full rounded-2xl accent-button py-3.5 text-sm font-bold"
       >
         Continue to editor
       </button>
@@ -398,7 +401,7 @@ function VideoConfirmation({ file, onContinue, onCancel, mode = "Family", onPlan
         <button
           type="button"
           onClick={() => onPlanWithAi(file)}
-          className="mt-3 w-full rounded-2xl border border-[#047857] py-3 text-sm font-bold text-[#047857] hover:bg-emerald-50"
+          className="mt-3 w-full rounded-2xl outline-button py-3 text-sm font-bold hover:bg-[#1725FF]/10"
         >
           Plan with FrameAI first (optional)
         </button>
@@ -419,19 +422,19 @@ function SavedFamily({ projects, onOpen, onRemove, onBack }) {
       </button>
       <div className="flex items-end justify-between">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#047857]">
+          <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#1725FF]">
             Family Mode
           </p>
-          <h2 className="mt-1 text-2xl font-black">Saved projects</h2>
+          <h2 className="mt-1 text-2xl font-black text-white">Saved projects</h2>
         </div>
         <span className="text-xs font-semibold text-gray-400">
           {projects.length} project{projects.length === 1 ? "" : "s"}
         </span>
       </div>
       {projects.length === 0 ? (
-        <div className="mt-5 rounded-2xl border border-dashed border-gray-200 bg-white p-10 text-center">
-          <Bookmark className="mx-auto text-gray-300" size={30} />
-          <h3 className="mt-3 font-bold">No Family projects yet</h3>
+        <div className="mt-5 surface-panel p-10 text-center">
+          <Bookmark className="mx-auto text-gray-500" size={30} />
+          <h3 className="mt-3 font-bold text-white">No Family projects yet</h3>
           <p className="mt-1 text-sm text-gray-500">
             Create a video to see saved editable projects here.
           </p>
@@ -441,9 +444,9 @@ function SavedFamily({ projects, onOpen, onRemove, onBack }) {
           {projects.map((project) => (
             <article
               key={project.id}
-              className="flex items-center gap-3 rounded-2xl border border-gray-100 bg-white p-3 shadow-sm"
+              className="surface-panel flex items-center gap-3 p-3 shadow-lg"
             >
-              <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gray-950 text-white">
+              <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#0A0A2C] text-white">
                 {project.file ? (
                   <video
                     src={URL.createObjectURL(project.file)}
@@ -455,18 +458,18 @@ function SavedFamily({ projects, onOpen, onRemove, onBack }) {
                 )}
               </div>
               <div className="min-w-0 flex-1">
-                <h3 className="truncate text-sm font-bold">{project.name}</h3>
+                <h3 className="truncate text-sm font-bold text-white">{project.name}</h3>
                 <p className="mt-1 text-xs text-gray-400">
                   Family Mode · {project.status}
                 </p>
-                <p className="mt-1 text-[10px] text-gray-400">
+                <p className="mt-1 text-[10px] text-gray-500">
                   Saved {project.savedAt.toLocaleString()}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => onOpen(project)}
-                className="rounded-xl bg-emerald-50 px-3 py-2 text-xs font-bold text-[#047857]"
+                className="rounded-xl bg-[#1725FF]/10 px-3 py-2 text-xs font-bold text-[#1725FF] hover:bg-[#1725FF]/20"
               >
                 Open
               </button>
@@ -474,7 +477,7 @@ function SavedFamily({ projects, onOpen, onRemove, onBack }) {
                 type="button"
                 onClick={() => onRemove(project.id)}
                 aria-label={`Remove ${project.name}`}
-                className="rounded-xl p-2 text-gray-400 hover:bg-red-50 hover:text-red-600"
+                className="rounded-xl p-2 text-gray-400 hover:bg-red-500/10 hover:text-red-400"
               >
                 <Trash2 size={17} />
               </button>
@@ -503,6 +506,7 @@ function HomeScreen({
   totalSlots,
   onClaim,
   professionalActions,
+  onOpen2DAnimation,
 }) {
   const progress = Math.min(100, Math.round((claimedSlots / totalSlots) * 100));
   const [frameAiToast, setFrameAiToast] = useState("");
@@ -512,20 +516,20 @@ function HomeScreen({
   };
   return (
     <>
-      <section className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-6">
+      <section className="surface-panel p-5 shadow-xl sm:p-6">
         <div className="flex items-center justify-between">
-          <span className="gold-metallic-surface gold-shine gold-shine-badge rounded-full px-3 py-1 text-[10px] font-extrabold uppercase tracking-widest">
-            <span className="gold-shine-content">Stage 1 Founding Offer</span>
+          <span className="bg-[#1725FF]/10 text-[#1725FF] rounded-full px-3 py-1 text-[10px] font-extrabold uppercase tracking-widest">
+            <span>Stage 1 Founding Offer</span>
           </span>
           <div className="flex items-center gap-2">
-            <span className="gold-metallic-text text-xs font-semibold">
+            <span className="text-xs font-semibold text-[#1725FF]">
               ₹30 forever
             </span>
             <button
               type="button"
               onClick={onSeatLimitInfo}
               aria-label="Learn about the 5,000 seat limit"
-              className="flex size-6 items-center justify-center rounded-full text-gray-500 transition hover:bg-emerald-50 hover:text-[#047857] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#047857]"
+              className="flex size-6 items-center justify-center rounded-full text-gray-500 transition hover:bg-white/10 hover:text-[#1725FF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1725FF]"
             >
               <Info size={15} aria-hidden="true" />
             </button>
@@ -533,29 +537,29 @@ function HomeScreen({
         </div>
         <div className="mt-5 flex items-end justify-between gap-3">
           <div>
-            <p className="text-3xl font-black tracking-tight sm:text-4xl">
+            <p className="text-3xl font-black tracking-tight sm:text-4xl text-white">
               Build before launch.
             </p>
-            <p className="mt-1 max-w-md text-sm text-gray-500">
+            <p className="mt-1 max-w-md text-sm text-gray-400">
               Join the first {totalSlots.toLocaleString()} creators shaping
               FrameCraft.
             </p>
           </div>
           <div className="text-right">
-            <p className="text-lg font-black text-[#047857]">
+            <p className="text-lg font-black text-[#1725FF]">
               {claimedSlots.toLocaleString()}{" "}
-              <span className="text-xs font-medium text-gray-400">
+              <span className="text-xs font-medium text-gray-500">
                 / {totalSlots.toLocaleString()}
               </span>
             </p>
-            <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">
+            <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-500">
               subscribers claimed
             </p>
           </div>
         </div>
-        <div className="mt-4 h-2 overflow-hidden rounded-full bg-gray-100">
+        <div className="mt-4 h-2 overflow-hidden rounded-full bg-[#3A3F8C]">
           <div
-            className="h-full rounded-full bg-[#047857]"
+            className="h-full rounded-full bg-[#1725FF]"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -563,15 +567,15 @@ function HomeScreen({
           <button
             type="button"
             onClick={onClaim}
-            className="gold-primary-button gold-shine gold-shine-button order-1 w-full rounded-2xl py-3.5 text-sm font-bold uppercase tracking-wide shadow-md"
+            className="accent-button order-1 w-full rounded-2xl py-3.5 text-sm font-bold uppercase tracking-wide shadow-lg"
           >
-            <span className="gold-shine-content">CLAIM MY SPOT — JUST ₹30 →</span>
+            CLAIM MY SPOT — JUST ₹30 →
           </button>
           {trialCountdown ? (
             <div
               role="timer"
               aria-label={`Free trial time remaining ${trialCountdown}`}
-              className="order-2 rounded-2xl border border-gray-200 bg-gray-50 py-3 text-center text-sm font-bold tabular-nums text-gray-700"
+              className="order-2 rounded-2xl border border-[#3A3F8C] bg-[#0A0A2C] py-3 text-center text-sm font-bold tabular-nums text-gray-300"
             >
               {trialCountdown}
             </div>
@@ -579,7 +583,7 @@ function HomeScreen({
             <button
               type="button"
               onClick={onStartTrial}
-              className="order-2 rounded-2xl border border-[#047857] py-3 text-sm font-bold text-[#047857] hover:bg-emerald-50"
+              className="order-2 rounded-2xl outline-button py-3 text-sm font-bold"
             >
               Start Free Trial — 4 Days
             </button>
@@ -587,7 +591,7 @@ function HomeScreen({
         </div>
       </section>
       <section className="mt-6">
-        <div className="flex gap-1 rounded-full bg-gray-100 p-1">
+        <div className="flex gap-1 rounded-full bg-[#3A3F8C] p-1">
           {[
             ["video", "Video"],
             ["photo", "Photo"],
@@ -597,7 +601,7 @@ function HomeScreen({
               key={id}
               aria-pressed={mediaType === id}
               onClick={() => setMediaType(id)}
-              className={`flex flex-1 items-center justify-center gap-2 rounded-full py-2.5 text-sm font-bold ${mediaType === id ? "bg-[#047857] text-white shadow gold-selected-tab" : "text-gray-500"}`}
+              className={`flex flex-1 items-center justify-center gap-2 rounded-full py-2.5 text-sm font-bold ${mediaType === id ? "accent-button shadow" : "text-gray-500 hover:text-white"}`}
             >
               {id === "video" ? <Sparkles size={16} /> : <Image size={16} />}
               {label}
@@ -608,8 +612,8 @@ function HomeScreen({
       <section className="mt-6 flex flex-col gap-4">
         {mediaType === "video" ? (
           <>
-            <div id="family-mode" className="scroll-mt-4 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
-              <h2 className="font-black">Family Mode</h2>
+            <div id="family-mode" className="surface-panel p-5 shadow-xl scroll-mt-4">
+              <h2 className="font-black text-white">Family Mode</h2>
               <p className="mt-1 text-xs text-gray-500">
                 Simple and fast. Make a video in a few taps.
               </p>
@@ -618,8 +622,8 @@ function HomeScreen({
                 <ActionButton icon={Bookmark} label="Saved" onClick={onSaved} />
               </div>
             </div>
-            <div id="professional-mode" className="scroll-mt-4 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
-              <h2 className="font-black">Professional Mode</h2>
+            <div id="professional-mode" className="surface-panel p-5 shadow-xl scroll-mt-4">
+              <h2 className="font-black text-white">Professional Mode</h2>
               <p className="mt-1 text-xs text-gray-500">
                 Advanced tools for serious editing.
               </p>
@@ -639,62 +643,56 @@ function HomeScreen({
                 ))}
               </div>
             </div>
-            <section className="scroll-mt-4 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
-              <h2 className="font-black">FrameAI Studio</h2>
+            <section className="surface-panel p-5 shadow-xl scroll-mt-4">
+              <h2 className="font-black text-white">FrameAI Studio</h2>
               <div className="mt-4 grid grid-cols-3 gap-2 sm:gap-3">
                 {["Clipping", "2-D Animation", "AI Video Maker"].map((label) => (
-                  <div
+                  <button
                     key={label}
-                    className="gold-action-tile flex min-h-20 items-center justify-center rounded-2xl border border-gray-100 bg-[#FDFBF7] px-2 py-3 text-center text-xs font-bold text-[#047857] shadow-sm"
+                    type="button"
+                    onClick={() => label === "2-D Animation" && onOpen2DAnimation()}
+                    className="surface-panel flex min-h-20 items-center justify-center rounded-2xl p-2 text-center text-xs font-bold text-white shadow-sm transition hover:border-[#1725FF] hover:bg-[#1A1B4B]/80 active:scale-[.98]"
                   >
                     {label}
-                  </div>
+                  </button>
                 ))}
               </div>
               <button
                 type="button"
                 onClick={showFrameAiToast}
-                className="gold-action-tile mt-3 flex min-h-12 w-full items-center justify-center rounded-2xl border border-gray-100 bg-[#FDFBF7] px-3 py-3 text-sm font-bold text-[#047857] shadow-sm transition hover:border-[#047857]/30 hover:bg-emerald-50 active:scale-[.98]"
+                className="surface-panel mt-3 flex min-h-12 w-full items-center justify-center rounded-2xl p-3 text-sm font-bold text-white shadow-sm transition hover:border-[#1725FF] hover:bg-[#1A1B4B]/80 active:scale-[.98]"
               >
                 Analytics
               </button>
               {frameAiToast && (
-                <p role="status" className="mt-2 text-center text-xs font-semibold text-[#047857]">
+                <p role="status" className="mt-2 text-center text-xs font-semibold text-[#1725FF]">
                   {frameAiToast}
                 </p>
               )}
             </section>
           </>
         ) : (
-          <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
+          <div className="surface-panel p-5 shadow-xl">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h2 className="font-black">Photo Engine</h2>
+                <h2 className="font-black text-white">Photo Engine</h2>
                 <p className="mt-1 text-xs text-gray-500">
                   A separate local stills workspace with framing, color and text.
                 </p>
               </div>
-              <span className="rounded-full border border-[#C5A46D]/50 bg-[#C5A46D]/10 px-2 py-1 text-[9px] font-extrabold uppercase tracking-wide text-[#065F46]">
-                Local
-              </span>
+              <span className="status-chip status-chip-accent">Local</span>
             </div>
             <div className="mt-4 grid grid-cols-2 gap-3">
               <ActionButton icon={Plus} label="Create" onClick={onPhotoCreate} />
-              <ActionButton
-                icon={Bookmark}
-                label="Saved"
-                onClick={onPhotoSaved}
-              />
+              <ActionButton icon={Bookmark} label="Saved" onClick={onPhotoSaved} />
             </div>
           </div>
         )}
       </section>
-      <section className="mt-6 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
+      <section className="mt-6 surface-panel p-5 shadow-xl">
         <div className="flex items-center justify-between">
-          <h2 className="font-black">Community Poll</h2>
-          <span className="rounded-full bg-[#047857]/10 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-[#047857]">
-            Free for everyone
-          </span>
+          <h2 className="font-black text-white">Community Poll</h2>
+          <span className="status-chip status-chip-accent">Free for everyone</span>
         </div>
         <p className="mt-1 text-xs text-gray-500">
           What should we build next? Pick one.
@@ -711,10 +709,18 @@ function HomeScreen({
                   currentVote === option ? null : option,
                 )
               }
-              className={`flex items-center gap-3 rounded-2xl border px-3 py-3 text-left text-xs ${pollVote === option ? "border-[#047857] bg-emerald-50 font-bold" : "border-gray-100 text-gray-600"}`}
+              className={`flex items-center gap-3 rounded-2xl border px-3 py-3 text-left text-xs ${
+                pollVote === option
+                  ? "border-[#1725FF] bg-[#1725FF]/10 font-bold"
+                  : "border-[#3A3F8C] text-gray-400"
+              }`}
             >
               <span
-                className={`flex size-5 shrink-0 items-center justify-center rounded-full border ${pollVote === option ? "border-[#047857] bg-[#047857] text-white" : "border-gray-300"}`}
+                className={`flex size-5 shrink-0 items-center justify-center rounded-full border ${
+                  pollVote === option
+                    ? "border-[#1725FF] bg-[#1725FF] text-white"
+                    : "border-gray-600"
+                }`}
               >
                 {pollVote === option && <Check size={12} />}
               </span>
@@ -723,20 +729,20 @@ function HomeScreen({
           ))}
         </div>
       </section>
-      <section id="shop" className="gold-shop-card scroll-mt-4 relative mt-6 overflow-hidden rounded-2xl border border-gray-100 bg-gray-900 p-6 text-white shadow-sm">
+      <section id="shop" className="surface-panel-elevated relative mt-6 overflow-hidden p-6 text-white shadow-2xl">
         <div className="pointer-events-none select-none blur-[2px] opacity-50">
           <div className="flex gap-3">
-            <div className="h-20 flex-1 rounded-2xl bg-[#047857]/60" />
-            <div className="h-20 flex-1 rounded-2xl bg-[#D4AF37]/60" />
+            <div className="h-20 flex-1 rounded-2xl bg-[#1725FF]/60" />
+            <div className="h-20 flex-1 rounded-2xl bg-[#7C3AED]/60" />
             <div className="h-20 flex-1 rounded-2xl bg-white/20" />
           </div>
           <div className="mt-4 h-3 w-2/3 rounded bg-white/20" />
           <div className="mt-2 h-3 w-1/2 rounded bg-white/10" />
         </div>
-        <div className="gold-shop-content absolute inset-0 flex flex-col items-center justify-center bg-black/30 text-center">
-          <LockKeyhole size={22} className="gold-metallic-icon mb-2" />
+        <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/30 text-center">
+          <LockKeyhole size={22} className="text-[#1725FF] mb-2" />
           <h2 className="text-xl font-black">
-            Shop <span className="gold-metallic-text gold-metallic-text-on-dark">(Coming Soon)</span>
+            Shop <span className="text-[#1725FF]">(Coming Soon)</span>
           </h2>
           <p className="mt-1 text-xs text-white/70">
             Stage 2 creator templates & assets
@@ -845,15 +851,15 @@ function ProfessionalBriefing({
   return (
     <section className="mx-auto max-w-2xl">
       <button type="button" onClick={onBack} className="mb-5 flex items-center gap-2 text-sm font-bold text-gray-500"><ArrowLeft size={17} /> Back</button>
-      <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-7">
-        <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#047857]">Professional Mode · 1 of 2</p>
-        <h2 className="mt-2 text-2xl font-black">Let&apos;s shape your edit</h2>
-        <p className="mt-2 text-sm leading-6 text-gray-500">Complete every detail for AI guidance, or continue without the guide.</p>
-        <div className="mt-5 h-2 overflow-hidden rounded-full bg-gray-100"><div className="h-full w-1/2 rounded-full bg-[#047857]" /></div>
+      <div className="surface-panel p-5 shadow-xl sm:p-7">
+        <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#1725FF]">Professional Mode · 1 of 2</p>
+        <h2 className="mt-2 text-2xl font-black text-white">Let&apos;s shape your edit</h2>
+        <p className="mt-2 text-sm leading-6 text-gray-400">Complete every detail for AI guidance, or continue without the guide.</p>
+        <div className="mt-5 h-2 overflow-hidden rounded-full bg-[#3A3F8C]"><div className="h-full w-1/2 rounded-full bg-[#1725FF]" /></div>
         <div className="mt-6 flex flex-col gap-4">
           {PROFESSIONAL_QUESTIONS.map(({ key, title, hint }) => (
-            <label key={key} className="rounded-2xl border border-gray-100 bg-[#FDFBF7] p-4">
-              <span className="text-sm font-bold">{title}</span>
+            <label key={key} className="rounded-2xl border border-[#3A3F8C] bg-[#0A0A2C] p-4">
+              <span className="text-sm font-bold text-white">{title}</span>
               <span className="mt-1 block text-xs leading-5 text-gray-500">{hint}</span>
               <input
                 required
@@ -863,20 +869,20 @@ function ProfessionalBriefing({
                 value={answers[key] ?? ""}
                 onChange={(event) => setAnswers((current) => ({ ...current, [key]: event.target.value }))}
                 placeholder="Recommend for me"
-                className="mt-3 w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#047857]"
+                className="mt-3 w-full styled-input outline-none focus:border-[#1725FF]"
               />
             </label>
           ))}
         </div>
-        <div className="mt-5 flex items-center gap-3 rounded-2xl bg-emerald-50 p-4 text-xs leading-5 text-[#047857]"><AlertCircle size={18} className="shrink-0" /> FrameAI uses these answers to create your plan. Your video stays in this browser and is not analyzed.</div>
-        {generationError && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm leading-5 text-red-700">{generationError}</p>}
+        <div className="mt-5 flex items-center gap-3 rounded-2xl bg-[#1725FF]/10 p-4 text-xs leading-5 text-[#1725FF]"><AlertCircle size={18} className="shrink-0" /> FrameAI uses these answers to create your plan. Your video stays in this browser and is not analyzed.</div>
+        {generationError && <p role="alert" className="mt-4 rounded-xl bg-[#961212]/20 p-3 text-sm leading-5 text-red-400">{generationError}</p>}
         {isGeneratingPlan && <p role="status" className="mt-4 text-sm text-gray-500">FrameAI is preparing your edit plan…</p>}
         <div className="mt-5 flex flex-col gap-3">
           <button
             type="button"
             onClick={() => setClearConfirmationOpen(true)}
             disabled={isGeneratingPlan || !hasBriefingText}
-            className="self-start rounded-2xl border border-[#047857] px-4 py-3 text-sm font-bold text-[#047857] disabled:cursor-not-allowed disabled:opacity-50"
+            className="self-start outline-button px-4 py-3 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-50"
           >
             Clear all
           </button>
@@ -885,7 +891,7 @@ function ProfessionalBriefing({
             onClick={reviewEditPlan}
             disabled={isGeneratingPlan}
             aria-busy={isGeneratingPlan}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#047857] py-3.5 text-sm font-bold text-white disabled:cursor-wait disabled:opacity-70"
+            className="flex w-full items-center justify-center gap-2 rounded-2xl accent-button py-3.5 text-sm font-bold disabled:cursor-wait disabled:opacity-70"
           >
             Review edit plan <ChevronRight size={17} />
           </button>
@@ -894,11 +900,11 @@ function ProfessionalBriefing({
 
       {clearConfirmationOpen && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm">
-          <section role="dialog" aria-modal="true" aria-labelledby="clear-briefing-title" className="w-full max-w-sm rounded-2xl border border-gray-100 bg-white p-5 shadow-2xl">
-            <h3 id="clear-briefing-title" className="text-lg font-black">Are you sure you want to delete all text?</h3>
+          <section role="dialog" aria-modal="true" aria-labelledby="clear-briefing-title" className="w-full max-w-sm surface-panel-elevated p-5">
+            <h3 id="clear-briefing-title" className="text-lg font-black text-white">Are you sure you want to delete all text?</h3>
             <div className="mt-5 flex justify-end gap-2">
-              <button type="button" onClick={() => setClearConfirmationOpen(false)} className="rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-600">Cancel</button>
-              <button type="button" onClick={clearForm} className="rounded-xl bg-red-700 px-4 py-2.5 text-sm font-bold text-white">Confirm</button>
+              <button type="button" onClick={() => setClearConfirmationOpen(false)} className="outline-button px-4 py-2.5 text-sm font-semibold">Cancel</button>
+              <button type="button" onClick={clearForm} className="danger-button px-4 py-2.5 text-sm font-bold">Confirm</button>
             </div>
           </section>
         </div>
@@ -906,18 +912,18 @@ function ProfessionalBriefing({
 
       {missingDetailsOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm">
-          <section role="dialog" aria-modal="true" aria-labelledby="missing-details-title" className="relative w-full max-w-md overflow-hidden rounded-2xl border border-gray-100 bg-white p-5 shadow-2xl sm:p-6">
-            <svg aria-hidden="true" viewBox="0 0 48 48" className="pointer-events-none absolute right-4 top-4 size-12 text-[#D4AF37]/35" fill="none">
+          <section role="dialog" aria-modal="true" aria-labelledby="missing-details-title" className="relative w-full max-w-md overflow-hidden surface-panel-elevated p-5 sm:p-6">
+            <svg aria-hidden="true" viewBox="0 0 48 48" className="pointer-events-none absolute right-4 top-4 size-12 text-[#1725FF]/35" fill="none">
               <circle cx="24" cy="24" r="19" stroke="currentColor" strokeWidth="2" />
               <circle cx="17.5" cy="19" r="1.5" fill="currentColor" />
               <circle cx="30.5" cy="19" r="1.5" fill="currentColor" />
               <path d="M16 33c2.2-4.1 5-6.1 8-6.1s5.8 2 8 6.1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
             </svg>
-            <h3 id="missing-details-title" className="pr-14 text-lg font-black">A few details are still needed</h3>
-            <p className="mt-3 text-sm leading-6 text-red-700">Our Frame AI will not be able to actively or passively guide users without the above details to feed our AI, so it can&apos;t help guide you.</p>
+            <h3 id="missing-details-title" className="pr-14 text-lg font-black text-white">A few details are still needed</h3>
+            <p className="mt-3 text-sm leading-6 text-red-400">Our Frame AI will not be able to actively or passively guide users without the above details to feed our AI, so it can&apos;t help guide you.</p>
             <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-              <button type="button" onClick={() => setMissingDetailsOpen(false)} className="self-start rounded-xl border border-gray-200 px-3 py-2.5 text-xs font-bold text-gray-600">Go Back</button>
-              <button type="button" onClick={continueWithoutAI} className="rounded-xl bg-[#047857] px-3 py-2.5 text-xs font-bold text-white">Continue to editor anyway without AI guide</button>
+              <button type="button" onClick={() => setMissingDetailsOpen(false)} className="self-start outline-button px-3 py-2.5 text-xs font-bold">Go Back</button>
+              <button type="button" onClick={continueWithoutAI} className="accent-button px-3 py-2.5 text-xs font-bold">Continue to editor anyway without AI guide</button>
             </div>
           </section>
         </div>
@@ -930,29 +936,29 @@ function ProfessionalPlan({ project, onBack, onApprove }) {
   return (
     <section className="mx-auto max-w-3xl">
       <button type="button" onClick={onBack} className="mb-5 flex items-center gap-2 text-sm font-bold text-gray-500"><ArrowLeft size={17} /> Edit briefing</button>
-      <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-7">
-        <div className="flex items-start justify-between gap-4"><div><p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#047857]">Review before editing</p><h2 className="mt-2 text-2xl font-black">Your edit direction</h2></div><Lightbulb className="text-[#D4AF37]" /></div>
-        <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs leading-5 text-amber-900">FrameAI generated this plan from your project details. The source video itself was not uploaded or analyzed.</div>
-        <div className="mt-5 rounded-2xl border border-gray-100 bg-[#FDFBF7] p-4 sm:p-5">
-          <p className="text-xs font-bold uppercase tracking-wide text-gray-400">Gemini edit plan</p>
-          <div className="mt-3 whitespace-pre-wrap text-sm leading-7 text-gray-700">{project.editPlan}</div>
+      <div className="surface-panel p-5 shadow-xl sm:p-7">
+        <div className="flex items-start justify-between gap-4"><div><p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#1725FF]">Review before editing</p><h2 className="mt-2 text-2xl font-black text-white">Your edit direction</h2></div><Lightbulb className="text-[#1725FF]" /></div>
+        <div className="mt-4 rounded-2xl border border-[#F59E0B]/40 bg-[#F59E0B]/10 p-4 text-xs leading-5 text-amber-900">FrameAI generated this plan from your project details. The source video itself was not uploaded or analyzed.</div>
+        <div className="mt-5 surface-panel p-4 sm:p-5">
+          <p className="text-xs font-bold uppercase tracking-wide text-gray-500">Gemini edit plan</p>
+          <div className="mt-3 whitespace-pre-wrap text-sm leading-7 text-gray-300">{project.editPlan}</div>
         </div>
-        <button type="button" onClick={onApprove} className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#047857] py-3.5 text-sm font-bold text-white">Approve plan and open editor <ChevronRight size={17} /></button>
+        <button type="button" onClick={onApprove} className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl accent-button py-3.5 text-sm font-bold">Approve plan and open editor <ChevronRight size={17} /></button>
       </div>
     </section>
   );
 }
 
 function ProfessionalSaved({ projects, onOpen, onRemove, onBack }) {
-  return <section className="mx-auto max-w-3xl"><button type="button" onClick={onBack} className="mb-5 flex items-center gap-2 text-sm font-bold text-gray-500"><ArrowLeft size={17} /> Back to workspace</button><div className="flex items-end justify-between"><div><p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#047857]">Professional Mode</p><h2 className="mt-1 text-2xl font-black">Saved projects</h2></div><span className="text-xs font-semibold text-gray-400">{projects.length} project{projects.length === 1 ? "" : "s"}</span></div>{projects.length === 0 ? <div className="mt-5 rounded-2xl border border-dashed border-gray-200 bg-white p-10 text-center"><Bookmark className="mx-auto text-gray-300" size={30} /><h3 className="mt-3 font-bold">No Professional projects yet</h3><p className="mt-1 text-sm text-gray-500">A genuinely completed project can be saved here after the editor is connected.</p></div> : <div className="mt-5 flex flex-col gap-3">{projects.map((project) => <article key={project.id} className="flex items-center gap-3 rounded-2xl border border-gray-100 bg-white p-3 shadow-sm"><div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gray-950 text-white"><video src={URL.createObjectURL(project.file)} muted className="size-full object-cover" /></div><div className="min-w-0 flex-1"><h3 className="truncate text-sm font-bold">{project.name}</h3><p className="mt-1 text-xs text-gray-400">Professional Mode · {project.status}</p><p className="mt-1 text-[10px] text-gray-400">Last modified {project.modified}</p></div><button type="button" onClick={() => onOpen(project)} className="rounded-xl bg-emerald-50 px-3 py-2 text-xs font-bold text-[#047857]">Open</button><button type="button" onClick={() => onRemove(project.id)} aria-label={`Remove ${project.name}`} className="rounded-xl p-2 text-gray-400 hover:bg-red-50 hover:text-red-600"><Trash2 size={17} /></button></article>)}</div>}</section>;
+  return <section className="mx-auto max-w-3xl"><button type="button" onClick={onBack} className="mb-5 flex items-center gap-2 text-sm font-bold text-gray-500"><ArrowLeft size={17} /> Back to workspace</button><div className="flex items-end justify-between"><div><p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#1725FF]">Professional Mode</p><h2 className="mt-1 text-2xl font-black text-white">Saved projects</h2></div><span className="text-xs font-semibold text-gray-400">{projects.length} project{projects.length === 1 ? "" : "s"}</span></div>{projects.length === 0 ? <div className="mt-5 surface-panel p-10 text-center"><Bookmark className="mx-auto text-gray-500" size={30} /><h3 className="mt-3 font-bold text-white">No Professional projects yet</h3><p className="mt-1 text-sm text-gray-500">A genuinely completed project can be saved here after the editor is connected.</p></div> : <div className="mt-5 flex flex-col gap-3">{projects.map((project) => <article key={project.id} className="surface-panel flex items-center gap-3 p-3 shadow-lg"><div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#0A0A2C] text-white"><video src={URL.createObjectURL(project.file)} muted className="size-full object-cover" /></div><div className="min-w-0 flex-1"><h3 className="truncate text-sm font-bold text-white">{project.name}</h3><p className="mt-1 text-xs text-gray-400">Professional Mode · {project.status}</p><p className="mt-1 text-[10px] text-gray-500">Last modified {project.modified}</p></div><button type="button" onClick={() => onOpen(project)} className="rounded-xl bg-[#1725FF]/10 px-3 py-2 text-xs font-bold text-[#1725FF] hover:bg-[#1725FF]/20">Open</button><button type="button" onClick={() => onRemove(project.id)} aria-label={`Remove ${project.name}`} className="rounded-xl p-2 text-gray-400 hover:bg-red-500/10 hover:text-red-400"><Trash2 size={17} /></button></article>)}</div>}</section>;
 }
 
 function ProfessionalInventory({ projects, onBack }) {
-  return <section className="mx-auto max-w-3xl"><button type="button" onClick={onBack} className="mb-5 flex items-center gap-2 text-sm font-bold text-gray-500"><ArrowLeft size={17} /> Back to workspace</button><div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-7"><p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#047857]">Professional Mode</p><h2 className="mt-2 text-2xl font-black">Inventory</h2><p className="mt-2 text-sm leading-6 text-gray-500">Only genuinely analysed FrameCraft projects can become eligible submissions. No rewards are awarded in this preview.</p>{projects.length === 0 ? <div className="mt-6 rounded-2xl border border-dashed border-gray-200 p-8 text-center"><ListChecks className="mx-auto text-gray-300" size={30} /><h3 className="mt-3 font-bold">No eligible submissions</h3><p className="mt-1 text-sm text-gray-500">Complete an edit, link an export and finish analysis to populate Inventory.</p></div> : <div className="mt-5 flex flex-col gap-3">{projects.map((project) => <div key={project.id} className="rounded-2xl border border-gray-100 p-4"><div className="flex items-center justify-between gap-3"><p className="font-bold">{project.name}</p><span className="rounded-full bg-gray-100 px-2 py-1 text-[10px] font-bold text-gray-500">Pending validation</span></div></div>)}</div>}</div></section>;
+  return <section className="mx-auto max-w-3xl"><button type="button" onClick={onBack} className="mb-5 flex items-center gap-2 text-sm font-bold text-gray-500"><ArrowLeft size={17} /> Back to workspace</button><div className="surface-panel p-5 shadow-xl sm:p-7"><p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#1725FF]">Professional Mode</p><h2 className="mt-2 text-2xl font-black text-white">Inventory</h2><p className="mt-2 text-sm leading-6 text-gray-500">Only genuinely analysed FrameCraft projects can become eligible submissions. No rewards are awarded in this preview.</p>{projects.length === 0 ? <div className="mt-6 surface-panel p-8 text-center"><ListChecks className="mx-auto text-gray-500" size={30} /><h3 className="mt-3 font-bold text-white">No eligible submissions</h3><p className="mt-1 text-sm text-gray-500">Complete an edit, link an export and finish analysis to populate Inventory.</p></div> : <div className="mt-5 flex flex-col gap-3">{projects.map((project) => <div key={project.id} className="surface-panel p-4"><div className="flex items-center justify-between gap-3"><p className="font-bold text-white">{project.name}</p><span className="status-chip status-chip-muted">Pending validation</span></div></div>)}</div>}</div></section>;
 }
 
 function ProfessionalAnalytics({ records, onBack }) {
-  return <section className="mx-auto max-w-3xl"><button type="button" onClick={onBack} className="mb-5 flex items-center gap-2 text-sm font-bold text-gray-500"><ArrowLeft size={17} /> Back to workspace</button><div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-7"><p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#047857]">Professional Mode</p><h2 className="mt-2 text-2xl font-black">Analytics</h2>{records.length === 0 ? <div className="mt-6 rounded-2xl border border-dashed border-gray-200 p-8 text-center"><TrendingUp className="mx-auto text-gray-300" size={30} /><h3 className="mt-3 font-bold">Analytics will grow with your edits</h3><p className="mt-1 text-sm leading-6 text-gray-500">Complete and analyse Professional projects to see rating, plan-execution, independence and guide-usage trends. No fabricated history is shown.</p></div> : <div className="mt-5 grid gap-3 sm:grid-cols-2">{[["Completed edits", records.length], ["Analysed edits", records.filter((record) => record.analysis).length], ["Guide usage", records.reduce((total, record) => total + (record.guideStepsCompleted || 0), 0)], ["Plan execution", "Pending"]].map(([label, value]) => <div key={label} className="rounded-2xl bg-gray-50 p-4"><p className="text-xs font-bold uppercase tracking-wide text-gray-400">{label}</p><p className="mt-2 text-2xl font-black">{value}</p></div>)}</div>}</div></section>;
+  return <section className="mx-auto max-w-3xl"><button type="button" onClick={onBack} className="mb-5 flex items-center gap-2 text-sm font-bold text-gray-500"><ArrowLeft size={17} /> Back to workspace</button><div className="surface-panel p-5 shadow-xl sm:p-7"><p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#1725FF]">Professional Mode</p><h2 className="mt-2 text-2xl font-black text-white">Analytics</h2>{records.length === 0 ? <div className="mt-6 surface-panel p-8 text-center"><TrendingUp className="mx-auto text-gray-500" size={30} /><h3 className="mt-3 font-bold text-white">Analytics will grow with your edits</h3><p className="mt-1 text-sm leading-6 text-gray-500">Complete and analyse Professional projects to see rating, plan-execution, independence and guide-usage trends. No fabricated history is shown.</p></div> : <div className="mt-5 grid gap-3 sm:grid-cols-2">{[["Completed edits", records.length], ["Analysed edits", records.filter((record) => record.analysis).length], ["Guide usage", records.reduce((total, record) => total + (record.guideStepsCompleted || 0), 0)], ["Plan execution", "Pending"]].map(([label, value]) => <div key={label} className="surface-panel p-4"><p className="text-xs font-bold uppercase tracking-wide text-gray-500">{label}</p><p className="mt-2 text-2xl font-black text-white">{value}</p></div>)}</div>}</div></section>;
 }
 
 export default function App() {
@@ -1120,8 +1126,8 @@ export default function App() {
           Math.floor((trialSecondsRemaining % 3600) / 60),
           trialSecondsRemaining % 60,
         ]
-          .map((part) => String(part).padStart(2, "0"))
-          .join(":");
+        .map((part) => String(part).padStart(2, "0"))
+        .join(":");
 
   const claim = () => setIsClaimConfirmationOpen(true);
   const confirmClaim = () =>
@@ -1132,87 +1138,92 @@ export default function App() {
     setCurrentTime(startedAt);
     setIsTrialConfirmationOpen(false);
   };
-  const isFounder = hasPaidSubscription && !(trialSecondsRemaining > 0);
-  const isImmersiveScreen = ["editor", "professional-editor", "photo-create", "photo-saved"].includes(screen);
+
   return (
-    <div className={`min-h-screen app-background font-sans text-gray-900 ${isImmersiveScreen ? "pb-0" : "pb-24"}`}>
-      <main className={isImmersiveScreen ? "min-h-screen" : "mx-auto max-w-4xl px-4 py-5 sm:px-6"}>
-        {!isImmersiveScreen && <header className="mb-6 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="flex size-10 items-center justify-center rounded-2xl bg-[#047857] text-white shadow-sm">
-              <Aperture size={23} />
-            </div>
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-[.22em] text-[#047857]">
-                Creator workspace
-              </p>
-              <h1 className="text-lg font-black tracking-tight">
-                FrameCraft Stage-1
-              </h1>
-            </div>
+    <div className="min-h-screen app-background flex flex-col">
+      <header className="sticky top-0 z-40 flex items-center justify-between gap-3 border-b border-[#3A3F8C] bg-[#1A1B4B]/90 backdrop-blur-lg px-4 py-3 sm:px-6">
+        <div className="flex items-center gap-3">
+          <div className="flex size-9 items-center justify-center rounded-xl bg-[#1725FF]/20 text-[#1725FF]">
+            <Aperture size={18} />
           </div>
-          <div className="flex items-center gap-1">
+          <span className="text-xl font-black text-white tracking-tight">FrameCraft</span>
+        </div>
+        <nav className="hidden md:flex items-center gap-1" role="tablist" aria-label="Main navigation">
+          {navigationItems.map((item) => (
             <button
+              key={item.label}
               type="button"
-              aria-label="Open profile"
-              onClick={() => notify("Profile area is ready for the next phase")}
+              role="tab"
+              aria-selected={activeTab === item.label}
+              onClick={() => setActiveTab(item.label)}
+              className={`flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-bold transition ${
+                activeTab === item.label
+                  ? "accent-button"
+                  : "text-gray-400 hover:text-white hover:bg-white/5"
+              }`}
             >
-              <FounderAvatar isFounder={isFounder} assignedSpot={assignedSpot} />
+              <item.icon size={16} /> {item.label}
             </button>
-          </div>
-        </header>}
+          ))}
+        </nav>
+        <div className="flex items-center gap-2">
+          <FounderAvatar isFounder={hasPaidSubscription} assignedSpot={assignedSpot} />
+          <button
+            type="button"
+            onClick={claim}
+            className="hidden sm:flex items-center gap-2 rounded-2xl accent-button px-4 py-2 text-sm font-bold"
+          >
+            <LockKeyhole size={14} /> ₹30 Forever
+          </button>
+        </div>
+      </header>
+
+      <main className="flex-1 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8">
         {screen === "home" && (
           <HomeScreen
-            {...{
-              onCreate: startFamilyCreate,
-              onSaved: () => setScreen("family-saved"),
-              onKnowMore: () => setIsKnowMoreOpen(true),
-              onPhotoCreate: () => setScreen("photo-create"),
-              onPhotoSaved: () => setScreen("photo-saved"),
-              onSeatLimitInfo: () => setIsSeatLimitInfoOpen(true),
-              onStartTrial: () => setIsTrialConfirmationOpen(true),
-              trialCountdown,
-              mediaType,
-              setMediaType,
-              pollVote,
-              setPollVote,
-              claimedSlots,
-              totalSlots,
-              onClaim: claim,
-              professionalActions: {
-                Create: startProfessionalCreate,
-                Saved: () => setScreen("professional-saved"),
-                Inventory: () => setScreen("professional-inventory"),
-                Analytics: () => setScreen("professional-analytics"),
-              },
+            onCreate={startFamilyCreate}
+            onSaved={() => setScreen("family-saved")}
+            onKnowMore={() => setIsKnowMoreOpen(true)}
+            onPhotoCreate={() => setScreen("photo-create")}
+            onPhotoSaved={() => setScreen("photo-saved")}
+            onSeatLimitInfo={() => setIsSeatLimitInfoOpen(true)}
+            onStartTrial={() => setIsTrialConfirmationOpen(true)}
+            trialCountdown={trialCountdown}
+            mediaType={mediaType}
+            setMediaType={setMediaType}
+            pollVote={pollVote}
+            setPollVote={setPollVote}
+            claimedSlots={claimedSlots}
+            totalSlots={totalSlots}
+            onClaim={claim}
+            professionalActions={{
+              Create: startProfessionalCreate,
+              Saved: () => setScreen("professional-saved"),
+              Inventory: () => setScreen("professional-inventory"),
+              Analytics: () => setScreen("professional-analytics"),
             }}
+            onOpen2DAnimation={() => setScreen("generator-2d")}
           />
         )}
+
         {screen === "family-picker" && (
           <VideoPicker
-            onSelected={setSelectedFile}
+            onSelected={continueToEditor}
             onCancel={() => setScreen("home")}
+            mode="Family"
           />
         )}
+
         {screen === "professional-picker" && (
           <VideoPicker
-            mode="Professional"
-            onSelected={setSelectedFile}
+            onSelected={continueToProfessionalEditor}
             onCancel={() => setScreen("home")}
+            mode="Professional"
+            onPlanWithAi={continueToProfessionalBriefing}
           />
         )}
-        {(screen === "family-picker" || screen === "professional-picker") && selectedFile && (
-          <div className="fixed inset-0 z-40 overflow-y-auto app-background px-4 py-6">
-            <VideoConfirmation
-              file={selectedFile}
-              mode={screen === "professional-picker" ? "Professional" : "Family"}
-              onContinue={screen === "professional-picker" ? continueToProfessionalEditor : continueToEditor}
-              onPlanWithAi={screen === "professional-picker" ? continueToProfessionalBriefing : undefined}
-              onCancel={() => setSelectedFile(null)}
-            />
-          </div>
-        )}
-        {screen === "professional-briefing" && currentProfessionalProject && (
+
+        {screen === "professional-briefing" && (
           <ProfessionalBriefing
             project={currentProfessionalProject}
             answers={professionalAnswers}
@@ -1220,47 +1231,37 @@ export default function App() {
             recommendationSelected={recommendationSelected}
             setRecommendationSelected={setRecommendationSelected}
             onBack={() => setScreen("professional-picker")}
-            onGeneratePlan={(project) => { setCurrentProfessionalProject(project); setScreen("professional-plan"); }}
-            onSkipAI={(project) => { setCurrentProfessionalProject(project); setScreen("professional-editor"); }}
+            onGeneratePlan={setCurrentProfessionalProject}
+            onSkipAI={continueToProfessionalEditor}
           />
         )}
-        {screen === "professional-plan" && currentProfessionalProject && (
+
+        {screen === "professional-plan" && (
           <ProfessionalPlan
             project={currentProfessionalProject}
             onBack={() => setScreen("professional-briefing")}
-            onApprove={() => approveProfessionalPlan(currentProfessionalProject)}
+            onApprove={approveProfessionalPlan}
           />
         )}
-        {screen === "professional-editor" && currentProfessionalProject && (
+
+        {screen === "professional-editor" && (
           <StudioEditor
             project={currentProfessionalProject}
             mode="professional"
+            onBack={() => setScreen("professional-picker")}
             onSave={saveProfessionalProject}
-            onBack={() => setScreen("home")}
           />
         )}
-        {screen === "professional-saved" && (
-          <ProfessionalSaved projects={professionalProjects} onOpen={(project) => { setCurrentProfessionalProject(project); setScreen("professional-editor"); }} onRemove={removeProfessionalProject} onBack={() => setScreen("home")} />
-        )}
-        {screen === "professional-inventory" && <ProfessionalInventory projects={professionalRecords.filter((project) => project.inventoryEligible)} onBack={() => setScreen("home")} />}
-        {screen === "professional-analytics" && <ProfessionalAnalytics records={professionalRecords} onBack={() => setScreen("home")} />}
-        {screen === "professional-completion" && (
-          <section className="mx-auto max-w-2xl rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-7"><p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#047857]">Professional Mode</p><h2 className="mt-2 text-2xl font-black">Finish your edit</h2><p className="mt-2 text-sm leading-6 text-gray-500">Completion-dependent actions stay unavailable until the real editor can establish a completed render.</p><div className="mt-5 grid gap-3 sm:grid-cols-2"><button type="button" disabled className="rounded-2xl bg-gray-100 py-3 text-sm font-bold text-gray-400">Analyse My Edit</button><button type="button" disabled className="rounded-2xl border border-gray-200 py-3 text-sm font-bold text-gray-400">Skip Analysis</button></div><button type="button" onClick={() => setScreen("professional-editor")} className="mt-4 w-full rounded-2xl border border-[#047857] py-3 text-sm font-bold text-[#047857]">Return to editor</button></section>
-        )}
-        {screen === "editor" && currentProject && (
+
+        {screen === "editor" && (
           <StudioEditor
             project={currentProject}
             mode="family"
-            onSave={saveProject}
             onBack={() => setScreen("home")}
+            onSave={saveProject}
           />
         )}
-        {screen === "photo-create" && (
-          <PhotoEngine initialView="create" onBack={() => setScreen("home")} />
-        )}
-        {screen === "photo-saved" && (
-          <PhotoEngine initialView="gallery" onBack={() => setScreen("home")} />
-        )}
+
         {screen === "family-saved" && (
           <SavedFamily
             projects={familyProjects}
@@ -1269,88 +1270,103 @@ export default function App() {
             onBack={() => setScreen("home")}
           />
         )}
+
+        {screen === "professional-saved" && (
+          <ProfessionalSaved
+            projects={professionalProjects}
+            onOpen={(project) => {
+              setCurrentProfessionalProject(project);
+              setScreen("professional-editor");
+            }}
+            onRemove={removeProfessionalProject}
+            onBack={() => setScreen("home")}
+          />
+        )}
+
+        {screen === "professional-inventory" && (
+          <ProfessionalInventory
+            projects={professionalProjects.filter((p) => p.approvedPlan)}
+            onBack={() => setScreen("home")}
+          />
+        )}
+
+        {screen === "professional-analytics" && (
+          <ProfessionalAnalytics
+            records={professionalRecords}
+            onBack={() => setScreen("home")}
+          />
+        )}
+
+        {screen === "photo-create" && (
+          <PhotoEngine
+            mode="create"
+            onBack={() => setScreen("home")}
+            onSave={(project) => {
+              const savedProject = { ...project, savedAt: new Date() };
+              setFamilyProjects((projects) => [savedProject, ...projects.filter((p) => p.id !== project.id)]);
+              setScreen("photo-saved");
+            }}
+          />
+        )}
+
+        {screen === "photo-saved" && (
+          <PhotoEngine
+            mode="saved"
+            projects={familyProjects.filter((p) => p.isPhoto)}
+            onBack={() => setScreen("home")}
+            onOpen={(project) => {
+              setCurrentProject(project);
+              setScreen("photo-create");
+            }}
+            onRemove={(id) => setFamilyProjects((projects) => projects.filter((p) => p.id !== id))}
+          />
+        )}
+
+        {screen === "generator-2d" && (
+          <Generator2D
+            onBack={() => setScreen("home")}
+            onSave={(project) => {
+              setCurrentProfessionalProject(project);
+              setScreen("professional-editor");
+            }}
+          />
+        )}
+
+        {isKnowMoreOpen && (
+          <Modal
+            onClose={() => setIsKnowMoreOpen(false)}
+            onClaim={confirmClaim}
+            onStartTrial={confirmTrial}
+            claimedSlots={claimedSlots}
+            totalSlots={totalSlots}
+          />
+        )}
+
+        {isTrialConfirmationOpen && (
+          <Modal
+            onClose={() => setIsTrialConfirmationOpen(false)}
+            onClaim={confirmClaim}
+            onStartTrial={confirmTrial}
+            claimedSlots={claimedSlots}
+            totalSlots={totalSlots}
+            trial
+          />
+        )}
+
+        {isSeatLimitInfoOpen && (
+          <SeatLimitInfoModal onClose={() => setIsSeatLimitInfoOpen(false)} />
+        )}
+
+        {toast && (
+          <div
+            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 rounded-2xl bg-[#1A1B4B] px-4 py-3 text-sm font-semibold text-white shadow-2xl border border-[#3A3F8C]"
+            role="status"
+            aria-live="polite"
+          >
+            {toast}
+          </div>
+        )}
       </main>
-      {!isImmersiveScreen && (
-      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-gray-100 bg-white/95 px-3 py-2 shadow-[0_-8px_25px_rgba(28,25,23,.08)] backdrop-blur">
-        <div className="mx-auto grid max-w-4xl grid-cols-4 gap-2">
-          <button
-            type="button"
-            onClick={() => setScreen("home")}
-            aria-current={screen === "home" ? "page" : undefined}
-            className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 transition hover:bg-gray-50 hover:text-[#047857] ${screen === "home" ? "text-[#047857]" : "text-gray-500"}`}
-          >
-            <Home size={17} />
-            <span className="text-[10px] font-bold uppercase">Home</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsKnowMoreOpen(true)}
-            className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 text-gray-500 transition hover:bg-gray-50 hover:text-[#047857]"
-          >
-            <Info size={17} />
-            <span className="text-[10px] font-bold uppercase">Resources</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => notify("AI workspace is ready for the next phase")}
-            className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 text-gray-500 transition hover:bg-gray-50 hover:text-[#047857]"
-          >
-            <Sparkles size={17} />
-            <span className="text-[10px] font-bold uppercase">AI</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => notify("Settings area is ready for the next phase")}
-            className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 text-gray-500 transition hover:bg-gray-50 hover:text-[#047857]"
-          >
-            <Settings size={17} />
-            <span className="text-[10px] font-bold uppercase">Settings</span>
-          </button>
-        </div>
-      </nav>
-      )}
-      {isClaimConfirmationOpen && (
-        <ClaimConfirmation
-          spotNumber={Math.min(claimedSlots + 1, totalSlots)}
-          onClose={() => setIsClaimConfirmationOpen(false)}
-          onKnowMore={() => {
-            setIsClaimConfirmationOpen(false);
-            setIsKnowMoreOpen(true);
-          }}
-          onConfirm={confirmClaim}
-        />
-      )}
-      {isTrialConfirmationOpen && (
-        <Modal
-          trial
-          onClose={() => setIsTrialConfirmationOpen(false)}
-          onStartTrial={confirmTrial}
-          claimedSlots={claimedSlots}
-          totalSlots={totalSlots}
-        />
-      )}
-      {isSeatLimitInfoOpen && (
-        <SeatLimitInfoModal onClose={() => setIsSeatLimitInfoOpen(false)} />
-      )}
-      {isKnowMoreOpen && (
-        <Modal
-          onClose={() => setIsKnowMoreOpen(false)}
-          onClaim={() => {
-            setIsKnowMoreOpen(false);
-            claim();
-          }}
-          claimedSlots={claimedSlots}
-          totalSlots={totalSlots}
-        />
-      )}
-      {toast && (
-        <div
-          role="status"
-          className="fixed bottom-20 left-1/2 z-50 -translate-x-1/2 rounded-full bg-gray-900 px-4 py-2 text-xs font-semibold text-white shadow-lg"
-        >
-          {toast}
-        </div>
-      )}
     </div>
   );
 }

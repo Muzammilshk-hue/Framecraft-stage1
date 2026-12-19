@@ -93,24 +93,24 @@ export default function StudioEditor({ project, mode = "family", onBack, onSave 
 
   return (
     <section className="w-full px-3 pb-3 pt-3 sm:px-4 sm:pb-4">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#C5A46D]/35 bg-[#043F30]/70 px-3 py-2.5 text-white shadow-sm backdrop-blur">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#3A3F8C]/35 bg-[#1A1B4B]/70 px-3 py-2.5 text-white shadow-sm backdrop-blur">
         <button
           type="button"
           onClick={onBack}
-          className="flex items-center gap-2 text-sm font-bold text-[#E6D5A8]"
+          className="flex items-center gap-2 text-sm font-bold text-[#94A3B8]"
         >
           <ArrowLeft size={17} /> Home
         </button>
         <div className="flex min-w-0 items-center gap-3 text-right">
           <div className="min-w-0">
-            <p className="text-xs font-bold text-[#E6D5A8]">{modeLabel} · Studio</p>
-            <p className="max-w-[220px] truncate text-xs text-emerald-100/60">{project.name}</p>
+            <p className="text-xs font-bold text-[#94A3B8]">{modeLabel} · Studio</p>
+            <p className="max-w-[220px] truncate text-xs text-gray-400">{project.name}</p>
           </div>
           {onSave && (
             <button
               type="button"
               onClick={save}
-              className="flex shrink-0 items-center gap-1.5 rounded-xl border border-[#C5A46D]/60 bg-[#065F46] px-3 py-2 text-xs font-bold text-[#FFF4D6] hover:bg-[#0B7155]"
+              className="flex shrink-0 items-center gap-1.5 rounded-xl border border-[#1725FF]/60 bg-[#040659] px-3 py-2 text-xs font-bold text-[#1725FF] hover:bg-[#0A0A2C]"
             >
               <Save size={15} /> {hasSaved ? "Saved" : "Save"}
             </button>
@@ -118,10 +118,10 @@ export default function StudioEditor({ project, mode = "family", onBack, onSave 
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-[#C5A46D]/35 bg-[#043F30] shadow-sm">
-        <div className="flex items-center justify-between gap-2 border-b border-[#C5A46D]/20 px-3 py-2">
-          <span className="text-xs font-semibold text-emerald-100/80">FrameCraft Studio · shared video engine</span>
-          <span className="text-right text-xs text-emerald-100/55">{studioStatus}</span>
+      <div className="overflow-hidden rounded-2xl border border-[#3A3F8C]/35 bg-[#1A1B4B] shadow-sm">
+        <div className="flex items-center justify-between gap-2 border-b border-[#3A3F8C]/20 px-3 py-2">
+          <span className="text-xs font-semibold text-gray-400">FrameCraft Studio · shared video engine</span>
+          <span className="text-right text-xs text-gray-500">{studioStatus}</span>
         </div>
 
         <iframe
@@ -138,7 +138,7 @@ export default function StudioEditor({ project, mode = "family", onBack, onSave 
             );
           }}
           title={`FrameCraft Studio ${modeLabel} video editor`}
-          className="block h-[calc(100dvh-124px)] min-h-[560px] w-full border-0 bg-[#03271E]"
+          className="block h-[calc(100dvh-124px)] min-h-[560px] w-full border-0 bg-[#0A0A2C]"
         />
       </div>
     </section>

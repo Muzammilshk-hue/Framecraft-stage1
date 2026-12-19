@@ -17,9 +17,10 @@ import { IndexedDbStudioStore } from "../storage/indexed-db";
 import { freeDerivedCacheIfLow, type StorageHealth } from "../storage/storage-policy";
 import { detectBrowserCapabilities, type BrowserCapabilities } from "./capabilities";
 import { readMemorySnapshot, type MemorySnapshot } from "./diagnostics";
-import { readEditorMode } from "./editor-mode";
+import { readEditorMode, isGenerator2DMode } from "./editor-mode";
 import { studioSession, useStudioSession } from "./studio-session";
 import { ContextualPanels, BottomEditingToolbar } from "../features/editor/ContextualPanels";
+import { Generator2DWorkspace } from "../features/generator-2d";
 
 type SavedExport = SavedExportSummary & { objectUrl: string; cleanup?: () => Promise<void> };
 type ShortcutHandler = (event: KeyboardEvent) => void;
@@ -41,8 +42,22 @@ function isInteractiveTarget(target: EventTarget | null): boolean {
 }
 
 export function App() {
+  const editorMode = readEditorMode();
+  const isGen2D = isGenerator2DMode(editorMode);
+
+  if (isGen2D) {
+    return (
+      <Generator2DWorkspace
+        onBack={() => {
+          if (window.parent !== window) {
+            window.parent.postMessage({ type: "FRAMECRAFT_GENERATOR2D_CLOSE" }, window.location.origin);
+          }
+        }}
+      />
+    );
+  }
+
   const snapshot = useStudioSession();
-  const [editorMode] = useState(readEditorMode);
   const { project, projects, missingAssetIds, previewUrls, activity, save } = snapshot;
   const [playhead, setPlayhead] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);

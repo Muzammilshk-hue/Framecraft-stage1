@@ -47,7 +47,7 @@ export function ClipInspector({
             <div><dt>Source out</dt><dd>{formatTimecode(selection.clip.sourceOutTick)}</dd></div>
             <div>
               <dt>Speed</dt>
-              <dd>
+              <dd style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                 <input
                   type="range"
                   min="0.25"
@@ -56,13 +56,14 @@ export function ClipInspector({
                   value={selection.clip.speed ?? 1}
                   onChange={(event) => onSetSpeed?.(selection.clip.id, Number(event.currentTarget.value))}
                   aria-label={`Clip speed ${(selection.clip.speed ?? 1) * 100}%`}
+                  style={{ flex: 1 }}
                 />
-                <span className="text-[10px] text-gray-400">{Math.round((selection.clip.speed ?? 1) * 100)}%</span>
+                <span style={{ fontSize: "10px", color: "var(--studio-muted)", fontFamily: "var(--mono)" }}>{Math.round((selection.clip.speed ?? 1) * 100)}%</span>
               </dd>
             </div>
             <div>
               <dt>Opacity</dt>
-              <dd>
+              <dd style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                 <input
                   type="range"
                   min="0"
@@ -71,8 +72,9 @@ export function ClipInspector({
                   value={selection.clip.transform?.opacity ?? 1}
                   onChange={(event) => onSetTransform?.(selection.clip.id, { opacity: Number(event.currentTarget.value) })}
                   aria-label={`Clip opacity ${Math.round((selection.clip.transform?.opacity ?? 1) * 100)}%`}
+                  style={{ flex: 1 }}
                 />
-                <span className="text-[10px] text-gray-400">{Math.round((selection.clip.transform?.opacity ?? 1) * 100)}%</span>
+                <span style={{ fontSize: "10px", color: "var(--studio-muted)", fontFamily: "var(--mono)" }}>{Math.round((selection.clip.transform?.opacity ?? 1) * 100)}%</span>
               </dd>
             </div>
           </dl>

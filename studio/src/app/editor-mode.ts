@@ -1,4 +1,4 @@
-export type EditorMode = "family" | "professional";
+export type EditorMode = "family" | "professional" | "generator-2d";
 
 export const DEFAULT_EDITOR_MODE: EditorMode = "family";
 
@@ -6,9 +6,12 @@ export const DEFAULT_EDITOR_MODE: EditorMode = "family";
  * Family and Professional share one complete video engine. The mode only
  * identifies which additive capabilities may attach on top of it; it must not
  * enable or disable standard editing features.
+ * Generator-2D is a separate workspace for 2D animation storyboarding.
  */
 export function parseEditorMode(value: string | null | undefined): EditorMode {
-  return value === "professional" ? "professional" : DEFAULT_EDITOR_MODE;
+  if (value === "professional") return "professional";
+  if (value === "generator-2d") return "generator-2d";
+  return DEFAULT_EDITOR_MODE;
 }
 
 export function readEditorMode(search: string = window.location.search): EditorMode {
@@ -18,4 +21,9 @@ export function readEditorMode(search: string = window.location.search): EditorM
 /** AI is an additive Professional capability layered on the shared engine. */
 export function aiFeaturesEnabled(mode: EditorMode): boolean {
   return mode === "professional";
+}
+
+/** Generator-2D workspace is a separate mode with its own UI. */
+export function isGenerator2DMode(mode: EditorMode): boolean {
+  return mode === "generator-2d";
 }

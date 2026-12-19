@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && npm --prefix studio run build",
+    "build": "vite build && npm --prefix studio run build && npm run bundle:api-validation",
+    "bundle:api-validation": "node scripts/bundle-api-validation.js",
     "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview"
   },

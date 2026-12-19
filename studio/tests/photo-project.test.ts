@@ -77,7 +77,7 @@ describe("photo project model", () => {
       scale: 9,
       rotation: 999,
     }, LATER);
-    expect(framed.layers[0].transform).toEqual({ x: 100, y: -100, scale: 3, rotation: 180 });
+    expect(framed.layers[0].transform).toEqual({ x: 100, y: -100, scale: 3, rotation: 180, fit: "cover" });
 
     const graded = updatePhotoLayerAdjustments(framed, added.layerId, {
       brightness: 160,
@@ -123,7 +123,7 @@ describe("photo project model", () => {
       id: "orphan",
       assetId: "missing",
       opacity: 2,
-      transform: { x: 0, y: 0, scale: 0, rotation: 0 },
+      transform: { x: 0, y: 0, scale: 0, rotation: 0, fit: "cover" },
       adjustments: { brightness: 0, contrast: 0, saturation: 0, warmth: 0 },
     });
 
