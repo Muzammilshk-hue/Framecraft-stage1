@@ -306,6 +306,86 @@
         stroke: url(#gold-metallic-stroke) var(--gold-rich);
         filter: drop-shadow(0 1px 1px rgb(var(--gold-bronze-rgb) / 52%));
       }
+
+      :root {
+        --app-background: #0A0A2C;
+        --surface: #1A1B4B;
+        --brand: #252B91;
+        --accent: #1725FF;
+        --control-border: #3A3F8C;
+        --divider: #2E3168;
+        --text-primary: #FFFFFF;
+        --text-secondary: #CBD5E1;
+        --text-muted: #94A3B8;
+      }
+
+      html, body, #root { color: var(--text-primary); }
+      body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+      #root .min-h-screen, #root .app-background { background-color: var(--app-background) !important; }
+      #root [class~="bg-white"],
+      #root [class~="bg-[#FDFBF7]"],
+      #root [class~="bg-gray-50"],
+      #root [class~="bg-gray-100"] { background-color: var(--surface) !important; }
+      #root [class~="bg-gray-900"], #root [class~="bg-gray-950"] { background-color: #0A0A2C !important; }
+      #root [class~="text-gray-900"], #root [class~="text-gray-800"], #root [class~="text-gray-700"],
+      #root [class~="text-gray-600"], #root [class~="text-gray-500"], #root [class~="text-gray-400"],
+      #root [class~="text-gray-300"] { color: var(--text-secondary) !important; }
+      #root [class~="text-white"] { color: var(--text-primary) !important; }
+      #root [class~="text-[#047857]"], #root [class~="text-[#8a6d0b]"],
+      #root [class~="text-[#4a3900]"] { color: var(--text-secondary) !important; }
+      #root [class~="border-gray-100"], #root [class~="border-gray-200"],
+      #root [class~="border-gray-300"], #root [class~="border-[#047857]"],
+      #root [class~="border-[#047857]/30"] { border-color: var(--divider) !important; }
+      #root [class~="bg-[#047857]"], #root [class~="bg-[#047857]/10"],
+      #root [class~="bg-emerald-50"], #root [class~="bg-emerald-50/40"] { background-color: var(--brand) !important; }
+      #root [class~="bg-[#047857]"] { color: var(--text-primary) !important; }
+      #root [class~="text-[#047857]"] { color: var(--text-secondary) !important; }
+      #root [class~="border-[#D4AF37]"], #root [class~="border-[#D4AF37]/40"] { border-color: var(--control-border) !important; }
+      #root [class~="bg-[#D4AF37]"], #root [class~="bg-[#D4AF37]/10"] { background-color: var(--surface) !important; }
+      #root [class~="text-[#D4AF37]"], #root [class~="text-[#8a6d0b]"] { color: var(--text-secondary) !important; }
+      #root [class~="border-dashed"] { border-color: var(--control-border) !important; }
+      #root [class~="gold-metallic-surface"], #root [class~="gold-primary-button"] {
+        background: var(--brand) !important;
+        border: 1px solid var(--control-border) !important;
+        color: var(--text-primary) !important;
+        box-shadow: none !important;
+        text-shadow: none !important;
+      }
+      #root [class~="gold-metallic-text"], #root [class~="gold-metallic-text-on-dark"] {
+        background: none !important;
+        color: var(--text-primary) !important;
+        -webkit-text-fill-color: currentColor !important;
+        filter: none !important;
+      }
+      #root [class~="gold-shine"]::before, #root [class~="gold-shine"]::after,
+      #root [class~="gold-shop-card"]::before, #root [class~="gold-shop-card"]::after { display: none !important; }
+      #root [class~="gold-shop-card"] {
+        background: var(--surface) !important;
+        border: 1px solid var(--divider) !important;
+        box-shadow: none !important;
+      }
+      #root [class~="gold-selected-tab"] { outline: none; box-shadow: none !important; }
+      #root [class~="gold-action-tile"] {
+        background: var(--surface) !important;
+        border-color: var(--divider) !important;
+        color: var(--text-secondary) !important;
+        box-shadow: none !important;
+      }
+      #root button { transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease; }
+      #root button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      #root button[class~="bg-[#047857]"], #root button[class~="gold-primary-button"] {
+        background-color: var(--brand) !important;
+        border: 1px solid var(--control-border) !important;
+      }
+      #root button:hover { filter: brightness(1.12); }
+      #root nav {
+        background-color: rgb(26 27 75 / 96%) !important;
+        border-color: var(--divider) !important;
+        box-shadow: none !important;
+        backdrop-filter: blur(14px);
+      }
+      #root nav button[aria-current="page"] { color: var(--text-primary) !important; }
+      #root .gold-shine-content { z-index: auto; }
     </style>
     <meta property="og:image" content="https://bolt.new/static/og_default.png">
     <meta name="twitter:card" content="summary_large_image">
