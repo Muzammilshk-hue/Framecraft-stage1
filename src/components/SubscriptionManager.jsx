@@ -54,7 +54,7 @@ const SubscriptionManager = () => {
           <span
             className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold capitalize ${
               subscription.status === 'active'
-                ? 'bg-green-100 text-green-800'
+                ? 'bg-[#24265E] text-[#6471A8]'
                 : 'bg-red-100 text-red-800'
             }`}
           >

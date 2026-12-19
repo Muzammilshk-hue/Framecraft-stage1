@@ -75,13 +75,13 @@ const COMPARISON_ROWS = [
 function FounderAvatar({ isFounder, assignedSpot }) {
   return (
     <div className="relative">
-      <div className="flex size-11 items-center justify-center rounded-full border-2 border-[#047857] bg-white text-[#047857]">
+      <div className="flex size-11 items-center justify-center rounded-full border-2 border-[#252B91] bg-white text-[#252B91]">
         <CircleUserRound size={23} strokeWidth={1.7} />
       </div>
       {isFounder && (
         <span
           aria-label={assignedSpot ? `Assigned spot ${assignedSpot}` : "Early Founder badge"}
-          className="absolute -bottom-1 -left-1 flex size-5 items-center justify-center rounded-full border-2 border-white bg-[#D4AF37] text-[9px] font-black text-[#4a3900] shadow-sm"
+          className="absolute -bottom-1 -left-1 flex size-5 items-center justify-center rounded-full border-2 border-white bg-[#3A3F8C] text-[9px] font-black text-[#FFFFFF] shadow-sm"
         >
           {assignedSpot ? assignedSpot : <Star size={10} fill="currentColor" />}
         </span>
@@ -113,7 +113,7 @@ function ClaimConfirmation({
         >
           <X size={17} strokeWidth={1.5} />
         </button>
-        <p className="text-xs font-bold uppercase tracking-[.18em] text-[#047857]">
+        <p className="text-xs font-bold uppercase tracking-[.18em] text-[#252B91]">
           You&apos;re one step away!
         </p>
         <h2
@@ -134,20 +134,20 @@ function ClaimConfirmation({
         <p className="mt-4 text-[10px] font-bold uppercase tracking-wider text-gray-400">
           Next available spot — not reserved
         </p>
-        <div className="mx-auto mt-2 flex size-20 items-center justify-center rounded-full border-2 border-[#D4AF37] bg-[#D4AF37]/10 text-2xl font-black text-[#8a6d0b]">
+        <div className="mx-auto mt-2 flex size-20 items-center justify-center rounded-full border-2 border-[#3A3F8C] bg-[#3A3F8C]/10 text-2xl font-black text-[#6471A8]">
           #{spotNumber}
         </div>
         <button
           type="button"
           onClick={onKnowMore}
-          className="mt-4 rounded-2xl border border-[#047857] px-5 py-3 text-sm font-bold text-[#047857] hover:bg-emerald-50"
+          className="mt-4 rounded-2xl border border-[#252B91] px-5 py-3 text-sm font-bold text-[#252B91] hover:bg-[#24265E]"
         >
           Know More
         </button>
         <button
           type="button"
           onClick={onConfirm}
-          className="mt-4 flex w-full items-center justify-center rounded-2xl bg-[#047857] py-3.5 text-sm font-bold text-white shadow-lg hover:bg-[#2d5a43]"
+          className="mt-4 flex w-full items-center justify-center rounded-2xl bg-[#252B91] py-3.5 text-sm font-bold text-white shadow-lg hover:bg-[#1725FF]"
         >
           {trial ? "START FREE TRIAL" : "Secure My Spot — ₹30"}
         </button>
@@ -204,7 +204,7 @@ function ActionButton({ icon: Icon, label, onClick }) {
     <button
       type="button"
       onClick={onClick}
-      className="gold-action-tile flex min-h-20 flex-col items-center justify-center gap-2 rounded-2xl border border-gray-100 bg-[#FDFBF7] px-2 py-3 text-xs font-bold text-[#047857] shadow-sm transition hover:border-[#047857]/30 hover:bg-emerald-50 active:scale-[.98]"
+      className="gold-action-tile flex min-h-20 flex-col items-center justify-center gap-2 rounded-2xl border border-gray-100 bg-[#24265E] px-2 py-3 text-xs font-bold text-[#252B91] shadow-sm transition hover:border-[#252B91]/30 hover:bg-[#24265E] active:scale-[.98]"
     >
       <Icon size={21} strokeWidth={1.8} />
       {label}
@@ -222,7 +222,7 @@ function Modal({ onClose, onClaim, onStartTrial, claimedSlots, totalSlots, trial
       <div className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-t-[2rem] border border-gray-100 bg-white p-5 shadow-2xl sm:rounded-[2rem] sm:p-7">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="mb-1 text-xs font-bold uppercase tracking-[.18em] text-[#047857]">
+            <p className="mb-1 text-xs font-bold uppercase tracking-[.18em] text-[#252B91]">
               Stage 1 · Early access
             </p>
             <h2
@@ -247,7 +247,7 @@ function Modal({ onClose, onClaim, onStartTrial, claimedSlots, totalSlots, trial
           actively being developed. Further advanced features will unlock after
           reaching 5,000 subscribers.
         </p>
-        <div className="mt-5 rounded-2xl border border-[#D4AF37]/40 bg-[#D4AF37]/10 p-4">
+        <div className="mt-5 rounded-2xl border border-[#3A3F8C]/40 bg-[#3A3F8C]/10 p-4">
           <h3 className="font-bold text-gray-900">Early Founder Advantage</h3>
           <p className="mt-1 text-sm leading-6 text-gray-700">
             Joining right now gives you a massive advantage. If you buy the ₹30
@@ -261,7 +261,7 @@ function Modal({ onClose, onClaim, onStartTrial, claimedSlots, totalSlots, trial
           Early Founder, you also earn a Unique Circular Founder Badge that you
           can set on your profile photo. Secure your seat now to become
           subscriber{" "}
-          <strong className="text-[#047857]">
+          <strong className="text-[#252B91]">
             #{claimedSlots.toLocaleString()} / {totalSlots.toLocaleString()}
           </strong>
           !
@@ -270,7 +270,7 @@ function Modal({ onClose, onClaim, onStartTrial, claimedSlots, totalSlots, trial
           <div className="grid grid-cols-[1.15fr_1fr_1fr] bg-gray-50 px-3 py-3 text-[10px] font-bold uppercase tracking-wider text-gray-500">
             <span>Feature</span>
             <span>Freemium</span>
-            <span className="text-[#047857]">₹30 subscription</span>
+            <span className="text-[#252B91]">₹30 subscription</span>
           </div>
           {COMPARISON_ROWS.map(([feature, free, paid]) => (
             <div
@@ -279,14 +279,14 @@ function Modal({ onClose, onClaim, onStartTrial, claimedSlots, totalSlots, trial
             >
               <span className="font-semibold text-gray-800">{feature}</span>
               <span className="text-gray-500">{free}</span>
-              <span className="font-semibold text-[#047857]">{paid}</span>
+              <span className="font-semibold text-[#252B91]">{paid}</span>
             </div>
           ))}
         </div>
         <button
           type="button"
           onClick={trial ? onStartTrial : onClaim}
-          className="mt-6 flex w-full items-center justify-center rounded-2xl bg-[#047857] py-3.5 text-sm font-bold text-white shadow-lg hover:bg-[#2d5a43]"
+          className="mt-6 flex w-full items-center justify-center rounded-2xl bg-[#252B91] py-3.5 text-sm font-bold text-white shadow-lg hover:bg-[#1725FF]"
         >
           {trial ? "START FREE TRIAL" : "CLAIM MY SPOT — JUST ₹30 →"}
         </button>
@@ -319,7 +319,7 @@ function VideoPicker({ onSelected, onCancel, mode = "Family" }) {
       >
         <ArrowLeft size={17} /> Back
       </button>
-      <div className="flex size-14 items-center justify-center rounded-2xl bg-emerald-50 text-[#047857]">
+      <div className="flex size-14 items-center justify-center rounded-2xl bg-[#24265E] text-[#252B91]">
         <Upload size={26} />
       </div>
       <h2 className="mt-5 text-2xl font-black">Create a {mode} video</h2>
@@ -337,7 +337,7 @@ function VideoPicker({ onSelected, onCancel, mode = "Family" }) {
       <button
         type="button"
         onClick={() => inputRef.current?.click()}
-        className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#047857] py-3.5 text-sm font-bold text-white"
+        className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#252B91] py-3.5 text-sm font-bold text-white"
       >
         <FileVideo size={18} /> Choose video
       </button>
@@ -377,7 +377,7 @@ function VideoConfirmation({ file, onContinue, onCancel, mode = "Family" }) {
         />
       </div>
       <div className="mt-5 flex items-start gap-3">
-        <div className="mt-1 rounded-lg bg-emerald-50 p-2 text-[#047857]">
+        <div className="mt-1 rounded-lg bg-[#24265E] p-2 text-[#252B91]">
           <Check size={16} />
         </div>
         <div className="min-w-0">
@@ -391,7 +391,7 @@ function VideoConfirmation({ file, onContinue, onCancel, mode = "Family" }) {
       <button
         type="button"
         onClick={() => onContinue(file)}
-        className="mt-6 w-full rounded-2xl bg-[#047857] py-3.5 text-sm font-bold text-white"
+        className="mt-6 w-full rounded-2xl bg-[#252B91] py-3.5 text-sm font-bold text-white"
       >
         Continue to editor
       </button>
@@ -420,7 +420,7 @@ function EditorWorkspace({ project, onBack, onSave, onExport }) {
         <div className="flex items-center gap-2 text-xs font-semibold text-gray-400">
           {saved ? (
             <>
-              <Check size={14} className="text-[#047857]" /> Saved locally
+              <Check size={14} className="text-[#252B91]" /> Saved locally
             </>
           ) : (
             "Unsaved project"
@@ -430,7 +430,7 @@ function EditorWorkspace({ project, onBack, onSave, onExport }) {
       <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#047857]">
+            <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#252B91]">
               Family Mode editor
             </p>
             <h2 className="mt-1 truncate text-xl font-black">{project.name}</h2>
@@ -451,8 +451,8 @@ function EditorWorkspace({ project, onBack, onSave, onExport }) {
             className="aspect-video w-full"
           />
         </div>
-        <div className="mt-5 rounded-2xl border border-dashed border-[#047857]/30 bg-emerald-50/40 p-5 text-center">
-          <Sparkles className="mx-auto text-[#047857]" size={22} />
+        <div className="mt-5 rounded-2xl border border-dashed border-[#252B91]/30 bg-[#24265E] p-5 text-center">
+          <Sparkles className="mx-auto text-[#252B91]" size={22} />
           <h3 className="mt-2 font-bold">Editing workspace reserved</h3>
           <p className="mt-1 text-xs leading-5 text-gray-500">
             Playback is ready. Trimming, effects, transitions and rendering will
@@ -471,7 +471,7 @@ function EditorWorkspace({ project, onBack, onSave, onExport }) {
           <button
             type="button"
             onClick={save}
-            className="flex flex-1 items-center justify-center gap-2 rounded-2xl border border-[#047857] py-3 text-sm font-bold text-[#047857]"
+            className="flex flex-1 items-center justify-center gap-2 rounded-2xl border border-[#252B91] py-3 text-sm font-bold text-[#252B91]"
           >
             <Save size={17} /> Save project
           </button>
@@ -504,7 +504,7 @@ function SavedFamily({ projects, onOpen, onRemove, onBack }) {
       </button>
       <div className="flex items-end justify-between">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#047857]">
+          <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#252B91]">
             Family Mode
           </p>
           <h2 className="mt-1 text-2xl font-black">Saved projects</h2>
@@ -551,7 +551,7 @@ function SavedFamily({ projects, onOpen, onRemove, onBack }) {
               <button
                 type="button"
                 onClick={() => onOpen(project)}
-                className="rounded-xl bg-emerald-50 px-3 py-2 text-xs font-bold text-[#047857]"
+                className="rounded-xl bg-[#24265E] px-3 py-2 text-xs font-bold text-[#252B91]"
               >
                 Open
               </button>
@@ -608,7 +608,7 @@ function HomeScreen({
               type="button"
               onClick={onSeatLimitInfo}
               aria-label="Learn about the 5,000 seat limit"
-              className="flex size-6 items-center justify-center rounded-full text-gray-500 transition hover:bg-emerald-50 hover:text-[#047857] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#047857]"
+              className="flex size-6 items-center justify-center rounded-full text-gray-500 transition hover:bg-[#24265E] hover:text-[#252B91] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#252B91]"
             >
               <Info size={15} aria-hidden="true" />
             </button>
@@ -625,7 +625,7 @@ function HomeScreen({
             </p>
           </div>
           <div className="text-right">
-            <p className="text-lg font-black text-[#047857]">
+            <p className="text-lg font-black text-[#252B91]">
               {claimedSlots.toLocaleString()}{" "}
               <span className="text-xs font-medium text-gray-400">
                 / {totalSlots.toLocaleString()}
@@ -638,7 +638,7 @@ function HomeScreen({
         </div>
         <div className="mt-4 h-2 overflow-hidden rounded-full bg-gray-100">
           <div
-            className="h-full rounded-full bg-[#047857]"
+            className="h-full rounded-full bg-[#252B91]"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -662,7 +662,7 @@ function HomeScreen({
             <button
               type="button"
               onClick={onStartTrial}
-              className="order-2 rounded-2xl border border-[#047857] py-3 text-sm font-bold text-[#047857] hover:bg-emerald-50"
+              className="order-2 rounded-2xl border border-[#252B91] py-3 text-sm font-bold text-[#252B91] hover:bg-[#24265E]"
             >
               Start Free Trial — 4 Days
             </button>
@@ -680,7 +680,7 @@ function HomeScreen({
               key={id}
               aria-pressed={mediaType === id}
               onClick={() => setMediaType(id)}
-              className={`flex flex-1 items-center justify-center gap-2 rounded-full py-2.5 text-sm font-bold ${mediaType === id ? "bg-[#047857] text-white shadow gold-selected-tab" : "text-gray-500"}`}
+              className={`flex flex-1 items-center justify-center gap-2 rounded-full py-2.5 text-sm font-bold ${mediaType === id ? "bg-[#1725FF] text-white shadow gold-selected-tab" : "text-gray-500"}`}
             >
               {id === "video" ? <Sparkles size={16} /> : <Image size={16} />}
               {label}
@@ -728,7 +728,7 @@ function HomeScreen({
                 {["Clipping", "2-D Animation", "AI Video Maker"].map((label) => (
                   <div
                     key={label}
-                    className="gold-action-tile flex min-h-20 items-center justify-center rounded-2xl border border-gray-100 bg-[#FDFBF7] px-2 py-3 text-center text-xs font-bold text-[#047857] shadow-sm"
+                    className="gold-action-tile flex min-h-20 items-center justify-center rounded-2xl border border-gray-100 bg-[#24265E] px-2 py-3 text-center text-xs font-bold text-[#252B91] shadow-sm"
                   >
                     {label}
                   </div>
@@ -737,12 +737,12 @@ function HomeScreen({
               <button
                 type="button"
                 onClick={showFrameAiToast}
-                className="gold-action-tile mt-3 flex min-h-12 w-full items-center justify-center rounded-2xl border border-gray-100 bg-[#FDFBF7] px-3 py-3 text-sm font-bold text-[#047857] shadow-sm transition hover:border-[#047857]/30 hover:bg-emerald-50 active:scale-[.98]"
+                className="gold-action-tile mt-3 flex min-h-12 w-full items-center justify-center rounded-2xl border border-gray-100 bg-[#24265E] px-3 py-3 text-sm font-bold text-[#252B91] shadow-sm transition hover:border-[#252B91]/30 hover:bg-[#24265E] active:scale-[.98]"
               >
                 Analytics
               </button>
               {frameAiToast && (
-                <p role="status" className="mt-2 text-center text-xs font-semibold text-[#047857]">
+                <p role="status" className="mt-2 text-center text-xs font-semibold text-[#252B91]">
                   {frameAiToast}
                 </p>
               )}
@@ -768,7 +768,7 @@ function HomeScreen({
       <section className="mt-6 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
         <div className="flex items-center justify-between">
           <h2 className="font-black">Community Poll</h2>
-          <span className="rounded-full bg-[#047857]/10 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-[#047857]">
+          <span className="rounded-full bg-[#252B91]/10 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-[#252B91]">
             Free for everyone
           </span>
         </div>
@@ -787,10 +787,10 @@ function HomeScreen({
                   currentVote === option ? null : option,
                 )
               }
-              className={`flex items-center gap-3 rounded-2xl border px-3 py-3 text-left text-xs ${pollVote === option ? "border-[#047857] bg-emerald-50 font-bold" : "border-gray-100 text-gray-600"}`}
+              className={`flex items-center gap-3 rounded-2xl border px-3 py-3 text-left text-xs ${pollVote === option ? "border-[#3A3F8C] bg-[#1725FF] font-bold" : "border-gray-100 text-gray-600"}`}
             >
               <span
-                className={`flex size-5 shrink-0 items-center justify-center rounded-full border ${pollVote === option ? "border-[#047857] bg-[#047857] text-white" : "border-gray-300"}`}
+                className={`flex size-5 shrink-0 items-center justify-center rounded-full border ${pollVote === option ? "border-[#3A3F8C] bg-[#1725FF] text-white" : "border-gray-300"}`}
               >
                 {pollVote === option && <Check size={12} />}
               </span>
@@ -802,8 +802,8 @@ function HomeScreen({
       <section id="shop" className="gold-shop-card scroll-mt-4 relative mt-6 overflow-hidden rounded-2xl border border-gray-100 bg-gray-900 p-6 text-white shadow-sm">
         <div className="pointer-events-none select-none blur-[2px] opacity-50">
           <div className="flex gap-3">
-            <div className="h-20 flex-1 rounded-2xl bg-[#047857]/60" />
-            <div className="h-20 flex-1 rounded-2xl bg-[#D4AF37]/60" />
+            <div className="h-20 flex-1 rounded-2xl bg-[#252B91]/60" />
+            <div className="h-20 flex-1 rounded-2xl bg-[#3A3F8C]/60" />
             <div className="h-20 flex-1 rounded-2xl bg-white/20" />
           </div>
           <div className="mt-4 h-3 w-2/3 rounded bg-white/20" />
@@ -922,13 +922,13 @@ function ProfessionalBriefing({
     <section className="mx-auto max-w-2xl">
       <button type="button" onClick={onBack} className="mb-5 flex items-center gap-2 text-sm font-bold text-gray-500"><ArrowLeft size={17} /> Back</button>
       <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-7">
-        <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#047857]">Professional Mode · 1 of 2</p>
+        <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#252B91]">Professional Mode · 1 of 2</p>
         <h2 className="mt-2 text-2xl font-black">Let&apos;s shape your edit</h2>
         <p className="mt-2 text-sm leading-6 text-gray-500">Complete every detail for AI guidance, or continue without the guide.</p>
-        <div className="mt-5 h-2 overflow-hidden rounded-full bg-gray-100"><div className="h-full w-1/2 rounded-full bg-[#047857]" /></div>
+        <div className="mt-5 h-2 overflow-hidden rounded-full bg-gray-100"><div className="h-full w-1/2 rounded-full bg-[#252B91]" /></div>
         <div className="mt-6 flex flex-col gap-4">
           {PROFESSIONAL_QUESTIONS.map(({ key, title, hint }) => (
-            <label key={key} className="rounded-2xl border border-gray-100 bg-[#FDFBF7] p-4">
+            <label key={key} className="rounded-2xl border border-gray-100 bg-[#24265E] p-4">
               <span className="text-sm font-bold">{title}</span>
               <span className="mt-1 block text-xs leading-5 text-gray-500">{hint}</span>
               <input
@@ -939,12 +939,12 @@ function ProfessionalBriefing({
                 value={answers[key] ?? ""}
                 onChange={(event) => setAnswers((current) => ({ ...current, [key]: event.target.value }))}
                 placeholder="Recommend for me"
-                className="mt-3 w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#047857]"
+                className="mt-3 w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#252B91]"
               />
             </label>
           ))}
         </div>
-        <div className="mt-5 flex items-center gap-3 rounded-2xl bg-emerald-50 p-4 text-xs leading-5 text-[#047857]"><AlertCircle size={18} className="shrink-0" /> FrameAI uses these answers to create your plan. Your video stays in this browser and is not analyzed.</div>
+        <div className="mt-5 flex items-center gap-3 rounded-2xl bg-[#24265E] p-4 text-xs leading-5 text-[#252B91]"><AlertCircle size={18} className="shrink-0" /> FrameAI uses these answers to create your plan. Your video stays in this browser and is not analyzed.</div>
         {generationError && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm leading-5 text-red-700">{generationError}</p>}
         {isGeneratingPlan && <p role="status" className="mt-4 text-sm text-gray-500">FrameAI is preparing your edit plan…</p>}
         <div className="mt-5 flex flex-col gap-3">
@@ -952,7 +952,7 @@ function ProfessionalBriefing({
             type="button"
             onClick={() => setClearConfirmationOpen(true)}
             disabled={isGeneratingPlan || !hasBriefingText}
-            className="self-start rounded-2xl border border-[#047857] px-4 py-3 text-sm font-bold text-[#047857] disabled:cursor-not-allowed disabled:opacity-50"
+            className="self-start rounded-2xl border border-[#252B91] px-4 py-3 text-sm font-bold text-[#252B91] disabled:cursor-not-allowed disabled:opacity-50"
           >
             Clear all
           </button>
@@ -961,7 +961,7 @@ function ProfessionalBriefing({
             onClick={reviewEditPlan}
             disabled={isGeneratingPlan}
             aria-busy={isGeneratingPlan}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#047857] py-3.5 text-sm font-bold text-white disabled:cursor-wait disabled:opacity-70"
+            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#252B91] py-3.5 text-sm font-bold text-white disabled:cursor-wait disabled:opacity-70"
           >
             Review edit plan <ChevronRight size={17} />
           </button>
@@ -983,7 +983,7 @@ function ProfessionalBriefing({
       {missingDetailsOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm">
           <section role="dialog" aria-modal="true" aria-labelledby="missing-details-title" className="relative w-full max-w-md overflow-hidden rounded-2xl border border-gray-100 bg-white p-5 shadow-2xl sm:p-6">
-            <svg aria-hidden="true" viewBox="0 0 48 48" className="pointer-events-none absolute right-4 top-4 size-12 text-[#D4AF37]/35" fill="none">
+            <svg aria-hidden="true" viewBox="0 0 48 48" className="pointer-events-none absolute right-4 top-4 size-12 text-[#3A3F8C]/35" fill="none">
               <circle cx="24" cy="24" r="19" stroke="currentColor" strokeWidth="2" />
               <circle cx="17.5" cy="19" r="1.5" fill="currentColor" />
               <circle cx="30.5" cy="19" r="1.5" fill="currentColor" />
@@ -993,7 +993,7 @@ function ProfessionalBriefing({
             <p className="mt-3 text-sm leading-6 text-red-700">Our Frame AI will not be able to actively or passively guide users without the above details to feed our AI, so it can&apos;t help guide you.</p>
             <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <button type="button" onClick={() => setMissingDetailsOpen(false)} className="self-start rounded-xl border border-gray-200 px-3 py-2.5 text-xs font-bold text-gray-600">Go Back</button>
-              <button type="button" onClick={continueWithoutAI} className="rounded-xl bg-[#047857] px-3 py-2.5 text-xs font-bold text-white">Continue to editor anyway without AI guide</button>
+              <button type="button" onClick={continueWithoutAI} className="rounded-xl bg-[#252B91] px-3 py-2.5 text-xs font-bold text-white">Continue to editor anyway without AI guide</button>
             </div>
           </section>
         </div>
@@ -1007,13 +1007,13 @@ function ProfessionalPlan({ project, onBack, onApprove }) {
     <section className="mx-auto max-w-3xl">
       <button type="button" onClick={onBack} className="mb-5 flex items-center gap-2 text-sm font-bold text-gray-500"><ArrowLeft size={17} /> Edit briefing</button>
       <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-7">
-        <div className="flex items-start justify-between gap-4"><div><p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#047857]">Review before editing</p><h2 className="mt-2 text-2xl font-black">Your edit direction</h2></div><Lightbulb className="text-[#D4AF37]" /></div>
+        <div className="flex items-start justify-between gap-4"><div><p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#252B91]">Review before editing</p><h2 className="mt-2 text-2xl font-black">Your edit direction</h2></div><Lightbulb className="text-[#3A3F8C]" /></div>
         <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs leading-5 text-amber-900">FrameAI generated this plan from your project details. The source video itself was not uploaded or analyzed.</div>
-        <div className="mt-5 rounded-2xl border border-gray-100 bg-[#FDFBF7] p-4 sm:p-5">
+        <div className="mt-5 rounded-2xl border border-gray-100 bg-[#24265E] p-4 sm:p-5">
           <p className="text-xs font-bold uppercase tracking-wide text-gray-400">Gemini edit plan</p>
           <div className="mt-3 whitespace-pre-wrap text-sm leading-7 text-gray-700">{project.editPlan}</div>
         </div>
-        <button type="button" onClick={onApprove} className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#047857] py-3.5 text-sm font-bold text-white">Approve plan and open editor <ChevronRight size={17} /></button>
+        <button type="button" onClick={onApprove} className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#252B91] py-3.5 text-sm font-bold text-white">Approve plan and open editor <ChevronRight size={17} /></button>
       </div>
     </section>
   );
@@ -1028,10 +1028,10 @@ function ProfessionalEditor({ project, guideOpen, setGuideOpen, guideStep, setGu
   useEffect(() => () => URL.revokeObjectURL(source), [source]);
   const steps = ["Choose the strongest opening moment", "Shape the main sequence", "Review the final payoff"];
   const guideButton = !guidanceUnavailable && (
-    <button type="button" onClick={() => setGuideOpen((open) => !open)} className="flex items-center gap-2 rounded-xl border border-[#047857] px-3 py-2 text-xs font-bold text-[#047857]"><Lightbulb size={15} /> Step-by-Step Guide</button>
+    <button type="button" onClick={() => setGuideOpen((open) => !open)} className="flex items-center gap-2 rounded-xl border border-[#252B91] px-3 py-2 text-xs font-bold text-[#252B91]"><Lightbulb size={15} /> Step-by-Step Guide</button>
   );
   const guidePanel = guideOpen && !guidanceUnavailable && (
-    <aside className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-4"><div className="flex items-start gap-3"><Lightbulb className="mt-0.5 shrink-0 text-[#047857]" size={18} /><div className="min-w-0"><p className="text-xs font-bold uppercase tracking-wide text-[#047857]">Guide step {guideStep + 1} of {steps.length}</p><h3 className="mt-1 font-bold">{steps[guideStep]}</h3><p className="mt-1 text-xs leading-5 text-gray-600">The actual editor control is not connected yet. Experiment freely, then mark this guidance step complete when the engine can report the action.</p><div className="mt-3 flex flex-wrap gap-2"><button type="button" onClick={() => setGuideStep((step) => Math.min(step + 1, steps.length - 1))} className="rounded-xl bg-[#047857] px-3 py-2 text-xs font-bold text-white">Mark guidance complete</button><button type="button" onClick={() => setGuideOpen(false)} className="rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-bold text-gray-600">Skip / edit manually</button></div></div></div></aside>
+    <aside className="mt-5 rounded-2xl border border-[#3A3F8C] bg-[#24265E] p-4"><div className="flex items-start gap-3"><Lightbulb className="mt-0.5 shrink-0 text-[#252B91]" size={18} /><div className="min-w-0"><p className="text-xs font-bold uppercase tracking-wide text-[#252B91]">Guide step {guideStep + 1} of {steps.length}</p><h3 className="mt-1 font-bold">{steps[guideStep]}</h3><p className="mt-1 text-xs leading-5 text-gray-600">The actual editor control is not connected yet. Experiment freely, then mark this guidance step complete when the engine can report the action.</p><div className="mt-3 flex flex-wrap gap-2"><button type="button" onClick={() => setGuideStep((step) => Math.min(step + 1, steps.length - 1))} className="rounded-xl bg-[#252B91] px-3 py-2 text-xs font-bold text-white">Mark guidance complete</button><button type="button" onClick={() => setGuideOpen(false)} className="rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-bold text-gray-600">Skip / edit manually</button></div></div></div></aside>
   );
 
   if (!editorOpened) {
@@ -1049,15 +1049,15 @@ function ProfessionalEditor({ project, guideOpen, setGuideOpen, guideStep, setGu
                 {guidanceInfoOpen && <p role="status" className="mt-2 rounded-xl bg-gray-50 p-3 text-xs leading-5 text-gray-600"><Info size={14} className="mr-1 inline-block align-[-2px]" />Project details were not filled in, so AI guidance is unavailable for this project.</p>}
               </div>
             ) : (
-              <div className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl border border-emerald-100 bg-emerald-50 p-4">
-                <Lightbulb className="shrink-0 text-[#D4AF37]" size={22} />
+              <div className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl border border-[#3A3F8C] bg-[#24265E] p-4">
+                <Lightbulb className="shrink-0 text-[#3A3F8C]" size={22} />
                 <div><h2 className="text-sm font-black text-gray-900">Workspace Reserved</h2><p className="mt-1 text-xs leading-5 text-gray-600">Your project is ready to open.</p></div>
               </div>
             )}
             {guideButton}
           </div>
           {guidePanel}
-          <button type="button" onClick={() => setEditorOpened(true)} className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#047857] px-3 py-2 text-xs font-bold text-white">Open Editor <ChevronRight size={15} /></button>
+          <button type="button" onClick={() => setEditorOpened(true)} className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#252B91] px-3 py-2 text-xs font-bold text-white">Open Editor <ChevronRight size={15} /></button>
         </div>
       </section>
     );
@@ -1067,9 +1067,9 @@ function ProfessionalEditor({ project, guideOpen, setGuideOpen, guideStep, setGu
     <section className="mx-auto max-w-4xl">
       <div className="mb-4 flex items-center justify-between gap-3"><button type="button" onClick={onBack} className="flex items-center gap-2 text-sm font-bold text-gray-500"><ArrowLeft size={17} /> Home</button><span className="text-xs font-semibold text-amber-600">Professional draft · not rendered</span></div>
       <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6">
-        <div className="flex items-start justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#047857]">Professional Mode editor</p><h2 className="mt-1 truncate text-xl font-black">{project.name}</h2></div>{guideButton}</div>
+        <div className="flex items-start justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#252B91]">Professional Mode editor</p><h2 className="mt-1 truncate text-xl font-black">{project.name}</h2></div>{guideButton}</div>
         <div className="mt-5 overflow-hidden rounded-2xl bg-gray-950"><video src={source} controls playsInline className="aspect-video w-full" /></div>
-        <div className="mt-5 rounded-2xl border border-dashed border-[#047857]/30 bg-emerald-50/40 p-5 text-center"><Sparkles className="mx-auto text-[#047857]" size={22} /><h3 className="mt-2 font-bold">Editing workspace reserved</h3><p className="mt-1 text-xs leading-5 text-gray-500">Real trimming, effects, transitions and rendering will connect here when the video engine is added.</p></div>
+        <div className="mt-5 rounded-2xl border border-dashed border-[#252B91]/30 bg-[#24265E] p-5 text-center"><Sparkles className="mx-auto text-[#252B91]" size={22} /><h3 className="mt-2 font-bold">Editing workspace reserved</h3><p className="mt-1 text-xs leading-5 text-gray-500">Real trimming, effects, transitions and rendering will connect here when the video engine is added.</p></div>
         <details className="mt-4 rounded-xl border border-gray-100 px-3 py-2 text-xs text-gray-500">
           <summary className="cursor-pointer font-semibold">Workspace details</summary>
           <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 leading-5">
@@ -1087,15 +1087,15 @@ function ProfessionalEditor({ project, guideOpen, setGuideOpen, guideStep, setGu
 }
 
 function ProfessionalSaved({ projects, onOpen, onRemove, onBack }) {
-  return <section className="mx-auto max-w-3xl"><button type="button" onClick={onBack} className="mb-5 flex items-center gap-2 text-sm font-bold text-gray-500"><ArrowLeft size={17} /> Back to workspace</button><div className="flex items-end justify-between"><div><p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#047857]">Professional Mode</p><h2 className="mt-1 text-2xl font-black">Saved projects</h2></div><span className="text-xs font-semibold text-gray-400">{projects.length} project{projects.length === 1 ? "" : "s"}</span></div>{projects.length === 0 ? <div className="mt-5 rounded-2xl border border-dashed border-gray-200 bg-white p-10 text-center"><Bookmark className="mx-auto text-gray-300" size={30} /><h3 className="mt-3 font-bold">No Professional projects yet</h3><p className="mt-1 text-sm text-gray-500">A genuinely completed project can be saved here after the editor is connected.</p></div> : <div className="mt-5 flex flex-col gap-3">{projects.map((project) => <article key={project.id} className="flex items-center gap-3 rounded-2xl border border-gray-100 bg-white p-3 shadow-sm"><div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gray-950 text-white"><video src={URL.createObjectURL(project.file)} muted className="size-full object-cover" /></div><div className="min-w-0 flex-1"><h3 className="truncate text-sm font-bold">{project.name}</h3><p className="mt-1 text-xs text-gray-400">Professional Mode · {project.status}</p><p className="mt-1 text-[10px] text-gray-400">Last modified {project.modified}</p></div><button type="button" onClick={() => onOpen(project)} className="rounded-xl bg-emerald-50 px-3 py-2 text-xs font-bold text-[#047857]">Open</button><button type="button" onClick={() => onRemove(project.id)} aria-label={`Remove ${project.name}`} className="rounded-xl p-2 text-gray-400 hover:bg-red-50 hover:text-red-600"><Trash2 size={17} /></button></article>)}</div>}</section>;
+  return <section className="mx-auto max-w-3xl"><button type="button" onClick={onBack} className="mb-5 flex items-center gap-2 text-sm font-bold text-gray-500"><ArrowLeft size={17} /> Back to workspace</button><div className="flex items-end justify-between"><div><p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#252B91]">Professional Mode</p><h2 className="mt-1 text-2xl font-black">Saved projects</h2></div><span className="text-xs font-semibold text-gray-400">{projects.length} project{projects.length === 1 ? "" : "s"}</span></div>{projects.length === 0 ? <div className="mt-5 rounded-2xl border border-dashed border-gray-200 bg-white p-10 text-center"><Bookmark className="mx-auto text-gray-300" size={30} /><h3 className="mt-3 font-bold">No Professional projects yet</h3><p className="mt-1 text-sm text-gray-500">A genuinely completed project can be saved here after the editor is connected.</p></div> : <div className="mt-5 flex flex-col gap-3">{projects.map((project) => <article key={project.id} className="flex items-center gap-3 rounded-2xl border border-gray-100 bg-white p-3 shadow-sm"><div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gray-950 text-white"><video src={URL.createObjectURL(project.file)} muted className="size-full object-cover" /></div><div className="min-w-0 flex-1"><h3 className="truncate text-sm font-bold">{project.name}</h3><p className="mt-1 text-xs text-gray-400">Professional Mode · {project.status}</p><p className="mt-1 text-[10px] text-gray-400">Last modified {project.modified}</p></div><button type="button" onClick={() => onOpen(project)} className="rounded-xl bg-[#24265E] px-3 py-2 text-xs font-bold text-[#252B91]">Open</button><button type="button" onClick={() => onRemove(project.id)} aria-label={`Remove ${project.name}`} className="rounded-xl p-2 text-gray-400 hover:bg-red-50 hover:text-red-600"><Trash2 size={17} /></button></article>)}</div>}</section>;
 }
 
 function ProfessionalInventory({ projects, onBack }) {
-  return <section className="mx-auto max-w-3xl"><button type="button" onClick={onBack} className="mb-5 flex items-center gap-2 text-sm font-bold text-gray-500"><ArrowLeft size={17} /> Back to workspace</button><div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-7"><p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#047857]">Professional Mode</p><h2 className="mt-2 text-2xl font-black">Inventory</h2><p className="mt-2 text-sm leading-6 text-gray-500">Only genuinely analysed FrameCraft projects can become eligible submissions. No rewards are awarded in this preview.</p>{projects.length === 0 ? <div className="mt-6 rounded-2xl border border-dashed border-gray-200 p-8 text-center"><ListChecks className="mx-auto text-gray-300" size={30} /><h3 className="mt-3 font-bold">No eligible submissions</h3><p className="mt-1 text-sm text-gray-500">Complete an edit, link an export and finish analysis to populate Inventory.</p></div> : <div className="mt-5 flex flex-col gap-3">{projects.map((project) => <div key={project.id} className="rounded-2xl border border-gray-100 p-4"><div className="flex items-center justify-between gap-3"><p className="font-bold">{project.name}</p><span className="rounded-full bg-gray-100 px-2 py-1 text-[10px] font-bold text-gray-500">Pending validation</span></div></div>)}</div>}</div></section>;
+  return <section className="mx-auto max-w-3xl"><button type="button" onClick={onBack} className="mb-5 flex items-center gap-2 text-sm font-bold text-gray-500"><ArrowLeft size={17} /> Back to workspace</button><div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-7"><p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#252B91]">Professional Mode</p><h2 className="mt-2 text-2xl font-black">Inventory</h2><p className="mt-2 text-sm leading-6 text-gray-500">Only genuinely analysed FrameCraft projects can become eligible submissions. No rewards are awarded in this preview.</p>{projects.length === 0 ? <div className="mt-6 rounded-2xl border border-dashed border-gray-200 p-8 text-center"><ListChecks className="mx-auto text-gray-300" size={30} /><h3 className="mt-3 font-bold">No eligible submissions</h3><p className="mt-1 text-sm text-gray-500">Complete an edit, link an export and finish analysis to populate Inventory.</p></div> : <div className="mt-5 flex flex-col gap-3">{projects.map((project) => <div key={project.id} className="rounded-2xl border border-gray-100 p-4"><div className="flex items-center justify-between gap-3"><p className="font-bold">{project.name}</p><span className="rounded-full bg-gray-100 px-2 py-1 text-[10px] font-bold text-gray-500">Pending validation</span></div></div>)}</div>}</div></section>;
 }
 
 function ProfessionalAnalytics({ records, onBack }) {
-  return <section className="mx-auto max-w-3xl"><button type="button" onClick={onBack} className="mb-5 flex items-center gap-2 text-sm font-bold text-gray-500"><ArrowLeft size={17} /> Back to workspace</button><div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-7"><p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#047857]">Professional Mode</p><h2 className="mt-2 text-2xl font-black">Analytics</h2>{records.length === 0 ? <div className="mt-6 rounded-2xl border border-dashed border-gray-200 p-8 text-center"><TrendingUp className="mx-auto text-gray-300" size={30} /><h3 className="mt-3 font-bold">Analytics will grow with your edits</h3><p className="mt-1 text-sm leading-6 text-gray-500">Complete and analyse Professional projects to see rating, plan-execution, independence and guide-usage trends. No fabricated history is shown.</p></div> : <div className="mt-5 grid gap-3 sm:grid-cols-2">{[["Completed edits", records.length], ["Analysed edits", records.filter((record) => record.analysis).length], ["Guide usage", records.reduce((total, record) => total + (record.guideStepsCompleted || 0), 0)], ["Plan execution", "Pending"]].map(([label, value]) => <div key={label} className="rounded-2xl bg-gray-50 p-4"><p className="text-xs font-bold uppercase tracking-wide text-gray-400">{label}</p><p className="mt-2 text-2xl font-black">{value}</p></div>)}</div>}</div></section>;
+  return <section className="mx-auto max-w-3xl"><button type="button" onClick={onBack} className="mb-5 flex items-center gap-2 text-sm font-bold text-gray-500"><ArrowLeft size={17} /> Back to workspace</button><div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-7"><p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#252B91]">Professional Mode</p><h2 className="mt-2 text-2xl font-black">Analytics</h2>{records.length === 0 ? <div className="mt-6 rounded-2xl border border-dashed border-gray-200 p-8 text-center"><TrendingUp className="mx-auto text-gray-300" size={30} /><h3 className="mt-3 font-bold">Analytics will grow with your edits</h3><p className="mt-1 text-sm leading-6 text-gray-500">Complete and analyse Professional projects to see rating, plan-execution, independence and guide-usage trends. No fabricated history is shown.</p></div> : <div className="mt-5 grid gap-3 sm:grid-cols-2">{[["Completed edits", records.length], ["Analysed edits", records.filter((record) => record.analysis).length], ["Guide usage", records.reduce((total, record) => total + (record.guideStepsCompleted || 0), 0)], ["Plan execution", "Pending"]].map(([label, value]) => <div key={label} className="rounded-2xl bg-gray-50 p-4"><p className="text-xs font-bold uppercase tracking-wide text-gray-400">{label}</p><p className="mt-2 text-2xl font-black">{value}</p></div>)}</div>}</div></section>;
 }
 
 export default function App() {
@@ -1265,11 +1265,11 @@ export default function App() {
       <main className="mx-auto max-w-4xl px-4 py-5 sm:px-6">
         <header className="mb-6 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="flex size-10 items-center justify-center rounded-2xl bg-[#047857] text-white shadow-sm">
+            <div className="flex size-10 items-center justify-center rounded-2xl bg-[#252B91] text-white shadow-sm">
               <Aperture size={23} />
             </div>
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[.22em] text-[#047857]">
+              <p className="text-[10px] font-bold uppercase tracking-[.22em] text-[#252B91]">
                 Creator workspace
               </p>
               <h1 className="text-lg font-black tracking-tight">
@@ -1371,7 +1371,7 @@ export default function App() {
         {screen === "professional-inventory" && <ProfessionalInventory projects={professionalRecords.filter((project) => project.inventoryEligible)} onBack={() => setScreen("home")} />}
         {screen === "professional-analytics" && <ProfessionalAnalytics records={professionalRecords} onBack={() => setScreen("home")} />}
         {screen === "professional-completion" && (
-          <section className="mx-auto max-w-2xl rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-7"><p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#047857]">Professional Mode</p><h2 className="mt-2 text-2xl font-black">Finish your edit</h2><p className="mt-2 text-sm leading-6 text-gray-500">Completion-dependent actions stay unavailable until the real editor can establish a completed render.</p><div className="mt-5 grid gap-3 sm:grid-cols-2"><button type="button" disabled className="rounded-2xl bg-gray-100 py-3 text-sm font-bold text-gray-400">Analyse My Edit</button><button type="button" disabled className="rounded-2xl border border-gray-200 py-3 text-sm font-bold text-gray-400">Skip Analysis</button></div><button type="button" onClick={() => setScreen("professional-editor")} className="mt-4 w-full rounded-2xl border border-[#047857] py-3 text-sm font-bold text-[#047857]">Return to editor</button></section>
+          <section className="mx-auto max-w-2xl rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-7"><p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#252B91]">Professional Mode</p><h2 className="mt-2 text-2xl font-black">Finish your edit</h2><p className="mt-2 text-sm leading-6 text-gray-500">Completion-dependent actions stay unavailable until the real editor can establish a completed render.</p><div className="mt-5 grid gap-3 sm:grid-cols-2"><button type="button" disabled className="rounded-2xl bg-gray-100 py-3 text-sm font-bold text-gray-400">Analyse My Edit</button><button type="button" disabled className="rounded-2xl border border-gray-200 py-3 text-sm font-bold text-gray-400">Skip Analysis</button></div><button type="button" onClick={() => setScreen("professional-editor")} className="mt-4 w-full rounded-2xl border border-[#252B91] py-3 text-sm font-bold text-[#252B91]">Return to editor</button></section>
         )}
         {screen === "editor" && currentProject && (
           <EditorWorkspace
@@ -1398,7 +1398,7 @@ export default function App() {
             type="button"
             onClick={() => setScreen("home")}
             aria-current={screen === "home" ? "page" : undefined}
-            className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 transition hover:bg-gray-50 hover:text-[#047857] ${screen === "home" ? "text-[#047857]" : "text-gray-500"}`}
+            className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 transition hover:bg-gray-50 hover:text-[#252B91] ${screen === "home" ? "text-[#252B91]" : "text-gray-500"}`}
           >
             <Home size={17} />
             <span className="text-[10px] font-bold uppercase">Home</span>
@@ -1406,7 +1406,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setIsKnowMoreOpen(true)}
-            className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 text-gray-500 transition hover:bg-gray-50 hover:text-[#047857]"
+            className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 text-gray-500 transition hover:bg-gray-50 hover:text-[#252B91]"
           >
             <Info size={17} />
             <span className="text-[10px] font-bold uppercase">Resources</span>
@@ -1414,7 +1414,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => notify("AI workspace is ready for the next phase")}
-            className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 text-gray-500 transition hover:bg-gray-50 hover:text-[#047857]"
+            className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 text-gray-500 transition hover:bg-gray-50 hover:text-[#252B91]"
           >
             <Sparkles size={17} />
             <span className="text-[10px] font-bold uppercase">AI</span>
@@ -1422,7 +1422,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => notify("Settings area is ready for the next phase")}
-            className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 text-gray-500 transition hover:bg-gray-50 hover:text-[#047857]"
+            className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 text-gray-500 transition hover:bg-gray-50 hover:text-[#252B91]"
           >
             <Settings size={17} />
             <span className="text-[10px] font-bold uppercase">Settings</span>

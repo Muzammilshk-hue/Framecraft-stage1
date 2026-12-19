@@ -11,20 +11,20 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
       :root {
-        --app-background: #065F46;
-        --gold-base: #C5A46D;
-        --gold-highlight: #FFF4D6;
-        --gold-rich: #D4AF37;
-        --gold-antique: #A8894A;
-        --gold-bronze: #725522;
-        --gold-shadow: #8C6A2F;
-        --gold-border: #E6D5A8;
-        --gold-ink: #4a3900;
-        --gold-highlight-rgb: 255 244 214;
-        --gold-base-rgb: 197 164 109;
-        --gold-border-rgb: 230 213 168;
-        --gold-bronze-rgb: 114 85 34;
-        --gold-shadow-rgb: 140 106 47;
+        --app-background: #040659;
+        --gold-base: #252B91;
+        --gold-highlight: #6471A8;
+        --gold-rich: #1725FF;
+        --gold-antique: #3A3F8C;
+        --gold-bronze: #040659;
+        --gold-shadow: #040659;
+        --gold-border: #3A3F8C;
+        --gold-ink: #FFFFFF;
+        --gold-highlight-rgb: 23 37 255;
+        --gold-base-rgb: 37 43 145;
+        --gold-border-rgb: 58 63 140;
+        --gold-bronze-rgb: 4 6 89;
+        --gold-shadow-rgb: 4 6 89;
         --gold-highlight-soft: rgb(var(--gold-highlight-rgb) / 52%);
         --gold-highlight-strong: rgb(var(--gold-highlight-rgb) / 88%);
         --gold-border-soft: rgb(var(--gold-border-rgb) / 68%);
@@ -232,7 +232,7 @@
         isolation: isolate;
         border: 1px solid transparent;
         background-image:
-          linear-gradient(#111827, #111827),
+          linear-gradient(#24265E, #24265E),
           var(--gold-metallic);
         background-origin: padding-box, border-box;
         background-clip: padding-box, border-box;
@@ -308,41 +308,42 @@
       }
 
       :root {
-        --app-background: #0A0A2C;
-        --surface: #1A1B4B;
+        --app-background: #040659;
+        --surface: #24265E;
         --brand: #252B91;
         --accent: #1725FF;
         --control-border: #3A3F8C;
-        --divider: #2E3168;
+        --divider: #3A3F8C;
         --text-primary: #FFFFFF;
         --text-secondary: #CBD5E1;
-        --text-muted: #94A3B8;
+        --text-muted: #6471A8;
       }
 
       html, body, #root { color: var(--text-primary); }
       body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
       #root .min-h-screen, #root .app-background { background-color: var(--app-background) !important; }
       #root [class~="bg-white"],
-      #root [class~="bg-[#FDFBF7]"],
+      #root [class~="bg-[#24265E]"],
       #root [class~="bg-gray-50"],
       #root [class~="bg-gray-100"] { background-color: var(--surface) !important; }
-      #root [class~="bg-gray-900"], #root [class~="bg-gray-950"] { background-color: #0A0A2C !important; }
-      #root [class~="text-gray-900"], #root [class~="text-gray-800"], #root [class~="text-gray-700"],
-      #root [class~="text-gray-600"], #root [class~="text-gray-500"], #root [class~="text-gray-400"],
-      #root [class~="text-gray-300"] { color: var(--text-secondary) !important; }
+      #root [class~="bg-gray-900"], #root [class~="bg-gray-950"] { background-color: #040659 !important; }
+      #root [class~="text-gray-900"], #root [class~="text-gray-800"] { color: var(--text-primary) !important; }
+      #root [class~="text-gray-700"], #root [class~="text-gray-600"], #root [class~="text-gray-500"],
+      #root [class~="text-gray-400"], #root [class~="text-gray-300"] { color: var(--text-secondary) !important; }
+      #root [class~="text-gray-950"] { color: var(--text-primary) !important; }
       #root [class~="text-white"] { color: var(--text-primary) !important; }
-      #root [class~="text-[#047857]"], #root [class~="text-[#8a6d0b]"],
-      #root [class~="text-[#4a3900]"] { color: var(--text-secondary) !important; }
+      #root [class~="text-[#252B91]"] { color: var(--text-secondary) !important; }
+      #root [class~="text-[#FFFFFF]"] { color: var(--text-primary) !important; }
       #root [class~="border-gray-100"], #root [class~="border-gray-200"],
-      #root [class~="border-gray-300"], #root [class~="border-[#047857]"],
-      #root [class~="border-[#047857]/30"] { border-color: var(--divider) !important; }
-      #root [class~="bg-[#047857]"], #root [class~="bg-[#047857]/10"],
-      #root [class~="bg-emerald-50"], #root [class~="bg-emerald-50/40"] { background-color: var(--brand) !important; }
-      #root [class~="bg-[#047857]"] { color: var(--text-primary) !important; }
-      #root [class~="text-[#047857]"] { color: var(--text-secondary) !important; }
-      #root [class~="border-[#D4AF37]"], #root [class~="border-[#D4AF37]/40"] { border-color: var(--control-border) !important; }
-      #root [class~="bg-[#D4AF37]"], #root [class~="bg-[#D4AF37]/10"] { background-color: var(--surface) !important; }
-      #root [class~="text-[#D4AF37]"], #root [class~="text-[#8a6d0b]"] { color: var(--text-secondary) !important; }
+      #root [class~="border-gray-300"], #root [class~="border-[#252B91]"],
+      #root [class~="border-[#252B91]/30"] { border-color: var(--divider) !important; }
+      #root [class~="bg-[#252B91]"] { background-color: var(--brand) !important; }
+      #root [class~="bg-[#252B91]/10"] { background-color: rgb(37 43 145 / 10%) !important; }
+      #root [class~="bg-[#252B91]"] { color: var(--text-primary) !important; }
+      #root [class~="text-[#252B91]"] { color: var(--text-secondary) !important; }
+      #root [class~="border-[#1725FF]"], #root [class~="border-[#1725FF]/40"] { border-color: var(--control-border) !important; }
+      #root [class~="bg-[#1725FF]"], #root [class~="bg-[#1725FF]/10"] { background-color: var(--surface) !important; }
+      #root [class~="text-[#1725FF]"], #root [class~="text-[#8a6d0b]"] { color: var(--text-secondary) !important; }
       #root [class~="border-dashed"] { border-color: var(--control-border) !important; }
       #root [class~="gold-metallic-surface"], #root [class~="gold-primary-button"] {
         background: var(--brand) !important;
@@ -373,18 +374,30 @@
       }
       #root button { transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease; }
       #root button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-      #root button[class~="bg-[#047857]"], #root button[class~="gold-primary-button"] {
+      #root button[class~="bg-[#252B91]"], #root button[class~="gold-primary-button"] {
         background-color: var(--brand) !important;
         border: 1px solid var(--control-border) !important;
       }
       #root button:hover { filter: brightness(1.12); }
       #root nav {
-        background-color: rgb(26 27 75 / 96%) !important;
+        background-color: rgb(36 38 94 / 96%) !important;
         border-color: var(--divider) !important;
         box-shadow: none !important;
         backdrop-filter: blur(14px);
       }
       #root nav button[aria-current="page"] { color: var(--text-primary) !important; }
+      #root [class~="text-[#252B91]"] { color: var(--text-secondary) !important; }
+      #root [class~="text-[#1725FF]"] { color: var(--accent) !important; }
+      #root [class~="bg-[#252B91]"] { background-color: var(--brand) !important; color: var(--text-primary) !important; }
+      #root [class~="bg-[#1725FF]"] { background-color: var(--accent) !important; color: var(--text-primary) !important; }
+      #root [aria-pressed="true"], #root [role="radio"][aria-checked="true"] {
+        background-color: var(--accent) !important;
+        border-color: var(--control-border) !important;
+        color: var(--text-primary) !important;
+      }
+      #root [class~="gold-metallic-icon"] { color: var(--accent) !important; stroke: var(--accent) !important; filter: none !important; }
+      #root button:hover { filter: none; }
+      #root button[class~="bg-[#252B91]"]:hover { background-color: var(--accent) !important; }
       #root .gold-shine-content { z-index: auto; }
     </style>
     <meta property="og:image" content="https://bolt.new/static/og_default.png">

@@ -65,7 +65,7 @@ export default function FrameAI({ mode = "Family", currentSettings = {}, onApply
     <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="flex size-9 items-center justify-center rounded-xl bg-emerald-50 text-[#047857]">
+          <div className="flex size-9 items-center justify-center rounded-xl bg-[#24265E] text-[#252B91]">
             <Sparkles size={18} strokeWidth={2} />
           </div>
           <div>
@@ -73,7 +73,7 @@ export default function FrameAI({ mode = "Family", currentSettings = {}, onApply
             <p className="text-xs text-gray-500">Tailored for {mode} mode editing</p>
           </div>
         </div>
-        <span className="rounded-full bg-[#047857]/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#047857]">
+        <span className="rounded-full bg-[#252B91]/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#252B91]">
           FrameAi X.2.7
         </span>
       </div>
@@ -85,7 +85,7 @@ export default function FrameAI({ mode = "Family", currentSettings = {}, onApply
             onChange={(e) => setPrompt(e.target.value)}
             placeholder={`Ask FrameAI for ${mode.toLowerCase()} editing advice, filter ideas, or preset adjustments...`}
             rows={3}
-            className="w-full rounded-2xl border border-gray-200 bg-[#FDFBF7] p-3.5 text-sm text-gray-950 placeholder-gray-400 outline-none transition focus:border-[#047857] focus:bg-white focus:ring-2 focus:ring-[#047857]/20"
+            className="w-full rounded-2xl border border-gray-200 bg-[#24265E] p-3.5 text-sm text-gray-950 placeholder-gray-400 outline-none transition focus:border-[#252B91] focus:bg-white focus:ring-2 focus:ring-[#252B91]/20"
           />
         </div>
 
@@ -96,7 +96,7 @@ export default function FrameAI({ mode = "Family", currentSettings = {}, onApply
                 key={qp}
                 type="button"
                 onClick={() => setPrompt(qp)}
-                className="rounded-xl border border-gray-200 bg-gray-50 px-2.5 py-1.5 text-[11px] font-semibold text-gray-600 hover:border-[#047857]/40 hover:bg-emerald-50 hover:text-[#047857]"
+                className="rounded-xl border border-gray-200 bg-gray-50 px-2.5 py-1.5 text-[11px] font-semibold text-gray-600 hover:border-[#252B91]/40 hover:bg-[#24265E] hover:text-[#252B91]"
               >
                 {qp}
               </button>
@@ -106,7 +106,7 @@ export default function FrameAI({ mode = "Family", currentSettings = {}, onApply
           <button
             type="submit"
             disabled={loading || !prompt.trim()}
-            className="flex items-center gap-2 rounded-2xl bg-[#047857] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow hover:bg-[#2d5a43] disabled:opacity-50"
+            className="flex items-center gap-2 rounded-2xl bg-[#252B91] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow hover:bg-[#1725FF] disabled:opacity-50"
           >
             {loading ? (
               <>
@@ -129,36 +129,36 @@ export default function FrameAI({ mode = "Family", currentSettings = {}, onApply
       )}
 
       {(responseMessage || suggestions) && (
-        <div className="mt-5 rounded-2xl border border-[#047857]/20 bg-emerald-50/40 p-4">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#047857]">
+        <div className="mt-5 rounded-2xl border border-[#252B91]/20 bg-[#24265E] p-4">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#252B91]">
             <Wand2 size={15} /> FrameAI Recommendation
           </div>
           <p className="mt-2 text-sm leading-6 text-gray-700 whitespace-pre-line">{responseMessage}</p>
 
           {suggestions && (
-            <div className="mt-4 border-t border-emerald-200/60 pt-4">
+            <div className="mt-4 border-t border-[#3A3F8C]/60 pt-4">
               <p className="text-xs font-bold text-gray-800">Suggested Adjustments & Preset:</p>
               <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {suggestions.presetName && (
-                  <div className="rounded-xl bg-white p-2.5 border border-emerald-100 text-center">
+                  <div className="rounded-xl bg-white p-2.5 border border-[#3A3F8C] text-center">
                     <span className="block text-[10px] font-bold uppercase text-gray-400">Preset</span>
-                    <span className="text-xs font-bold text-[#047857]">{suggestions.presetName}</span>
+                    <span className="text-xs font-bold text-[#252B91]">{suggestions.presetName}</span>
                   </div>
                 )}
                 {suggestions.brightness !== undefined && (
-                  <div className="rounded-xl bg-white p-2.5 border border-emerald-100 text-center">
+                  <div className="rounded-xl bg-white p-2.5 border border-[#3A3F8C] text-center">
                     <span className="block text-[10px] font-bold uppercase text-gray-400">Brightness</span>
                     <span className="text-xs font-bold text-gray-800">{suggestions.brightness}%</span>
                   </div>
                 )}
                 {suggestions.contrast !== undefined && (
-                  <div className="rounded-xl bg-white p-2.5 border border-emerald-100 text-center">
+                  <div className="rounded-xl bg-white p-2.5 border border-[#3A3F8C] text-center">
                     <span className="block text-[10px] font-bold uppercase text-gray-400">Contrast</span>
                     <span className="text-xs font-bold text-gray-800">{suggestions.contrast}%</span>
                   </div>
                 )}
                 {suggestions.saturation !== undefined && (
-                  <div className="rounded-xl bg-white p-2.5 border border-emerald-100 text-center">
+                  <div className="rounded-xl bg-white p-2.5 border border-[#3A3F8C] text-center">
                     <span className="block text-[10px] font-bold uppercase text-gray-400">Saturation</span>
                     <span className="text-xs font-bold text-gray-800">{suggestions.saturation}%</span>
                   </div>
@@ -172,8 +172,8 @@ export default function FrameAI({ mode = "Family", currentSettings = {}, onApply
                   disabled={applied}
                   className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold shadow transition ${
                     applied
-                      ? "bg-emerald-600 text-white cursor-default"
-                      : "bg-[#047857] text-white hover:bg-[#2d5a43]"
+                      ? "bg-[#1725FF] text-white cursor-default"
+                      : "bg-[#252B91] text-white hover:bg-[#1725FF]"
                   }`}
                 >
                   {applied ? (
