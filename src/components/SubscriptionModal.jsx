@@ -37,33 +37,33 @@ export default function SubscriptionModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-      <div className="relative w-full max-w-sm bg-[#121413] text-white rounded-2xl p-6 shadow-2xl border border-stone-800">
+      <div className="relative w-full max-w-sm bg-[#040659] text-white rounded-2xl p-6 shadow-2xl border border-[#3A3F8C]">
         {/* Close Button */}
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 text-stone-400 hover:text-white text-xl font-bold transition"
+          className="absolute top-4 right-4 text-[#6471A8] hover:text-white text-xl font-bold transition"
         >
           ✕
         </button>
 
         {/* Header */}
-        <h2 className="text-xl font-semibold text-[#34d399] tracking-tight">
+        <h2 className="text-xl font-semibold text-[#6471A8] tracking-tight">
           FrameCraft Founding Trial
         </h2>
-        <p className="text-xs text-stone-400 mt-0.5">
+        <p className="text-xs text-[#6471A8] mt-0.5">
           Spot #{claimedSpots} of {maxSpots}
         </p>
 
         {/* Trial Status Card with Working Timer */}
-        <div className="mt-4 p-4 rounded-xl bg-[#092e20]/80 border border-[#10b981]/30 text-center">
-          <div className="text-sm font-semibold text-[#10b981] flex items-center justify-center gap-1.5">
+        <div className="mt-4 p-4 rounded-xl bg-[#24265E]/80 border border-[#1725FF]/30 text-center">
+          <div className="text-sm font-semibold text-[#1725FF] flex items-center justify-center gap-1.5">
             <span>✓</span> Trial Activated
           </div>
-          <p className="text-xs text-stone-300 mt-1">
+          <p className="text-xs text-[#6471A8] mt-1">
             Registered to: <span className="font-medium text-white">shk.muzzu369@gmail.com</span>
           </p>
-          <div className="mt-2 text-xs font-mono text-[#34d399] bg-[#031e13] py-1.5 px-3 rounded-lg inline-block border border-[#10b981]/20">
+          <div className="mt-2 text-xs font-mono text-[#6471A8] bg-[#040659] py-1.5 px-3 rounded-lg inline-block border border-[#1725FF]/20">
             Timer: {formatTimer(secondsRemaining)} remaining
           </div>
         </div>
@@ -71,10 +71,10 @@ export default function SubscriptionModal({
         {/* Form Section */}
         <form onSubmit={onProcessPayment} className="mt-6 space-y-4">
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[#f59e0b] mb-1">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#1725FF] mb-1">
               CLAIM LIFETIME FOUNDING BADGE (₹25)
             </label>
-            <p className="text-[11px] text-stone-400 mb-2">
+            <p className="text-[11px] text-[#6471A8] mb-2">
               Enter 12-Digit UPI UTR / Transaction Ref No:
             </p>
             <input
@@ -83,7 +83,7 @@ export default function SubscriptionModal({
               onChange={(e) => setUtrNumber(e.target.value)}
               placeholder="e.g. 423456789012"
               maxLength={12}
-              className="w-full bg-[#1c1f1d] border border-stone-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-stone-500 focus:outline-none focus:border-[#f59e0b] transition"
+              className="w-full bg-[#24265E] border border-[#3A3F8C] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-[#6471A8] focus:outline-none focus:border-[#1725FF] transition"
             />
             {errorMessage && (
               <p className="text-xs text-red-400 mt-1.5">{errorMessage}</p>
@@ -93,7 +93,7 @@ export default function SubscriptionModal({
           <button
             type="submit"
             disabled={paymentStatus === 'verifying' || isSubscribed}
-            className="w-full py-3 bg-[#f59e0b] hover:bg-[#d97706] text-black font-bold text-xs uppercase tracking-wider rounded-xl transition shadow-md disabled:opacity-50"
+            className="w-full py-3 bg-[#1725FF] hover:bg-[#252B91] text-white font-bold text-xs uppercase tracking-wider rounded-xl transition shadow-md disabled:opacity-50"
           >
             {paymentStatus === 'verifying'
               ? 'VERIFYING PAYMENT...'

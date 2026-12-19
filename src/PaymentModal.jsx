@@ -49,7 +49,7 @@ export default function PaymentModal({ plan, onClose, onSuccess }) {
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-      <div className="bg-white rounded-2xl max-w-md w-full p-6 text-slate-800 shadow-2xl relative">
+      <div className="fc-surface rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
         <button 
           onClick={onClose}
           className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 font-bold"
@@ -57,15 +57,15 @@ export default function PaymentModal({ plan, onClose, onSuccess }) {
           ✕
         </button>
 
-        <h3 className="text-xl font-bold text-slate-900 mb-1">
+        <h3 className="fc-text-primary text-xl font-bold mb-1">
           Subscribe to {plan.name}
         </h3>
-        <p className="text-sm text-slate-500 mb-4">
+        <p className="fc-text-secondary text-sm mb-4">
           Scan the QR code below with Google Pay, PhonePe, or Paytm to pay ₹{plan.price}.
         </p>
 
         {/* QR Code Container */}
-        <div className="flex justify-center mb-4 bg-slate-50 p-4 rounded-xl border border-slate-100">
+        <div className="fc-surface-muted flex justify-center mb-4 p-4 rounded-xl border">
           <img src={qrCodeImageUrl} alt="UPI QR Code" className="w-48 h-48 rounded-lg shadow-sm" />
         </div>
 
@@ -87,14 +87,14 @@ export default function PaymentModal({ plan, onClose, onSuccess }) {
         <div className="flex gap-3">
           <button
             onClick={onClose}
-            className="flex-1 py-2 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition"
+            className="fc-surface-muted flex-1 py-2 text-sm font-semibold rounded-lg transition"
           >
             Cancel
           </button>
           <button
             onClick={handleConfirmPayment}
             disabled={loading}
-            className="flex-1 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition shadow-md disabled:opacity-50"
+            className="fc-primary-action flex-1 py-2 text-sm font-semibold rounded-lg transition shadow-md disabled:opacity-50"
           >
             {loading ? 'Submitting...' : 'Confirm Payment'}
           </button>
